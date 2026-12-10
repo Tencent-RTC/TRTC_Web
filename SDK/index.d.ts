@@ -405,6 +405,7 @@ export declare interface TRTCOptions {
   volumeType?: number;
   enableAutoSwitchWhenRecapturing?: boolean;
   enableVolumeControlInIOS?: boolean;
+  enablePresetSignal?: boolean;
 }
 export interface VideoProfile { width: number, height: number, frameRate: number, bitrate: number; }
 export interface AudioProfile { sampleRate: number, channelCount: number, bitrate: number; }
