@@ -11,10 +11,11 @@ import { SmallStreamAutoSwitcher, SmallStreamAutoSwitcherOptions } from './plugi
 import { Chorus, StartChorusOption, UpdateChorusOption } from './plugins/chorus';
 import { LEBPlayer, StartLEBPlayerOption, UpdateLEBPlayerOption } from './plugins/lebplayer';
 import { RealtimeTranscriber, StartRealtimeTranscriberOption, StopRealtimeTranscriberOption } from './plugins/realtime-transcriber';
+import { AIConversation, StartAIConversationOption, UpdateAIConversationOption, StopAIConversationOption } from './plugins/ai-conversation';
 import { AudioPlayerOptions, AudioPlayerUpdateOptions, AudioPlayerStopOptions } from './plugins/audio-player/audio-player.esm';
 
-export { CDNStreamingOptions, DeviceDetectorOptions, VirtualBackgroundOptions, UpdateVirtualBackgroundOptions, WatermarkOptions, BeautyOptions, UpdateBeautyOptions, BasicBeautyOptions, StartCrossRoomOption, UpdateCrossRoomOption, StopCrossRoomOption, SmallStreamAutoSwitcherOptions, VideoMixerOptions, UpdateVideoMixerOptions, StartRealtimeTranscriberOption, StopRealtimeTranscriberOption, AudioPlayerOptions, AudioPlayerUpdateOptions, AudioPlayerStopOptions };
-type TRTCPlugin = typeof CrossRoom | typeof CDNStreaming | typeof DeviceDetector | typeof VirtualBackground | typeof Watermark | typeof Beauty | typeof BasicBeauty | typeof CustomEncryption | typeof SmallStreamAutoSwitcher | typeof VideoMixer | typeof Chorus | typeof LEBPlayer | typeof RealtimeTranscriber;
+export { CDNStreamingOptions, DeviceDetectorOptions, VirtualBackgroundOptions, UpdateVirtualBackgroundOptions, WatermarkOptions, BeautyOptions, UpdateBeautyOptions, BasicBeautyOptions, StartCrossRoomOption, UpdateCrossRoomOption, StopCrossRoomOption, SmallStreamAutoSwitcherOptions, VideoMixerOptions, UpdateVideoMixerOptions, StartRealtimeTranscriberOption, StopRealtimeTranscriberOption, StartAIConversationOption, UpdateAIConversationOption, StopAIConversationOption, AudioPlayerOptions, AudioPlayerUpdateOptions, AudioPlayerStopOptions };
+type TRTCPlugin = typeof CrossRoom | typeof CDNStreaming | typeof DeviceDetector | typeof VirtualBackground | typeof Watermark | typeof Beauty | typeof BasicBeauty | typeof CustomEncryption | typeof SmallStreamAutoSwitcher | typeof VideoMixer | typeof Chorus | typeof LEBPlayer | typeof RealtimeTranscriber | typeof AIConversation;
 export interface PlaybackQualityStream {
   name: string;
   userId: string;
@@ -49,7 +50,6 @@ export interface RemotePlayerOptions { userId: string, streamType?: TRTCStreamTy
 export interface EnablePreconnectParams { enable: true; userId: string; userSig: string; sdkAppId: number; roomId?: number; strRoomId?: string; }
 export interface ClosePreconnectParams { enable: false; userId?: never; userSig?: never; sdkAppId?: never; roomId?: never; strRoomId?: never; }
 export type PreconnectParams = EnablePreconnectParams | ClosePreconnectParams;
-
 export declare interface VoiceChangerStartOptions {
   sdkAppId: number;
   userId: string;
@@ -83,6 +83,7 @@ export declare type PluginStartOptionsMap = {
   'Chorus': StartChorusOption;
   'LEBPlayer': StartLEBPlayerOption;
   'RealtimeTranscriber': StartRealtimeTranscriberOption;
+  'AIConversation': StartAIConversationOption;
   'AudioPlayer': AudioPlayerOptions;
   'VoiceChanger': VoiceChangerStartOptions;
 };
@@ -102,6 +103,7 @@ export declare type PluginUpdateOptionsMap = {
   'Chorus': UpdateChorusOption;
   'LEBPlayer': UpdateLEBPlayerOption;
   'AudioPlayer': AudioPlayerUpdateOptions;
+  'AIConversation': UpdateAIConversationOption;
   'VoiceChanger': VoiceChangerUpdateOptions;
 };
 
@@ -123,6 +125,7 @@ export declare type PluginStopOptionsMap = {
   'Chorus': undefined;
   'LEBPlayer': undefined;
   'RealtimeTranscriber': StopRealtimeTranscriberOption;
+  'AIConversation': StopAIConversationOption;
   'AudioPlayer': AudioPlayerStopOptions;
 };
 
@@ -406,6 +409,7 @@ export declare interface TRTCOptions {
   enableAutoSwitchWhenRecapturing?: boolean;
   enableVolumeControlInIOS?: boolean;
   enablePresetSignal?: boolean;
+  enableNTP?: boolean;
 }
 export interface VideoProfile { width: number, height: number, frameRate: number, bitrate: number; }
 export interface AudioProfile { sampleRate: number, channelCount: number, bitrate: number; }
@@ -677,6 +681,24 @@ export declare interface RealtimeTranscriberStateEvent {
   sourceLanguage?: string;
   error?: number;
   errorMessage?: string;
+}
+
+export declare interface AIConversationMessage {
+  type: 'asrSubtitle' | 'llmSubtitle' | 'agentState';
+  robotId: string;
+  sender: string;
+  payload: {
+    text?: string;
+    end?: boolean;
+    roundid?: string;
+    taskid?: string;
+    start_time_ms?: number;
+    end_time_ms?: number;
+    start_utc_ms?: number;
+    end_utc_ms?: number;
+    state?: { code: 1 | 2 | 3 | 4 | 5; desc: string };
+    timestamp?: number;
+  };
 }
 
 export declare interface TranslationText {
@@ -1498,6 +1520,14 @@ export declare const TRTCEvent: {
    */
   readonly REALTIME_TRANSCRIBER_STATE_CHANGED: 'realtime-transcriber-state-changed';
   /**
+   * AI conversation message event (requires the AIConversation plugin).
+   * @example
+   * trtc.on(TRTC.EVENT.AI_CONVERSATION_MESSAGE, event => {
+   *    // event.type: 'asrSubtitle' | 'llmSubtitle' | 'agentState'
+   * })
+   */
+  readonly AI_CONVERSATION_MESSAGE: 'ai-conversation-message';
+  /**
    * @since v5.15.0
    * @description Picture in picture state change event
    * @default 'picture-in-picture-state-changed'
@@ -1632,6 +1662,7 @@ export declare interface TRTCEventTypes {
   }];
   [TRTCEvent.REALTIME_TRANSCRIBER_MESSAGE]: [RealtimeTranscriberMessageEvent];
   [TRTCEvent.REALTIME_TRANSCRIBER_STATE_CHANGED]: [RealtimeTranscriberStateEvent];
+  [TRTCEvent.AI_CONVERSATION_MESSAGE]: [AIConversationMessage];
   [TRTCEvent.PICTURE_IN_PICTURE_STATE_CHANGED]: [PictureInPictureStateChangedEvent];
   [TRTCEvent.FULL_SCREEN_STATE_CHANGED]: [FullScreenStateChangedEvent]
 }
