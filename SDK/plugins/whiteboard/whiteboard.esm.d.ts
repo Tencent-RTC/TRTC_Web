@@ -114,6 +114,11 @@ export enum WhiteboardEvent {
    * on release, re-stacked, switches, load state, playback, page index).
    */
   LAYER_STATE_CHANGED     = 'layer-state-changed',
+  /**
+   * Host only: started with `config.enableCache: true` and drew the
+   * whiteboard from the local cache at start. Fired once; replayed to late subscribers.
+   */
+  CACHE_RESTORED          = 'cache-restored',
 }
 
 /**
@@ -168,13 +173,18 @@ export interface WhiteboardUnavailableInfo {
  *                     request is made.
  * - `file-too-large`: the file exceeds the size cap.
  * - `corrupt`:        the file is damaged or cannot be decoded.
- * - `unsupported`:    unsupported format, or the parser component (pdf.js /
- *                     the PPT SDK) is not deployed.
+ * - `unsupported`:    unsupported format (encrypted / password-protected counts).
  * - `network`:        the resource could not be fetched (non-2xx, CORS, offline).
  * - `unknown`:        none of the above.
+ * - `assets-not-deployed`: the parser component (pdf.js / the PPT SDK) is not
+ *                     deployed, assetsPath is unset or invalid, or the deployed
+ *                     assets do not match the current SDK version. Fix the
+ *                     deployment, not the file. Upgrading the SDK without
+ *                     redeploying assets falls into this reason.
  */
 export type WhiteboardContentLoadReason =
-  | 'invalid-url' | 'file-too-large' | 'corrupt' | 'unsupported' | 'network' | 'unknown';
+  | 'invalid-url' | 'file-too-large' | 'corrupt' | 'unsupported' | 'network' | 'unknown'
+  | 'assets-not-deployed';
 
 /** Payload carried by `CONTENT_LOAD_ERROR`. */
 export interface WhiteboardContentLoadErrorInfo {
@@ -335,6 +345,38 @@ export interface WhiteboardConfig {
   signalSendRate?: number;
   signalByteBudget?: number;
   strokeSampleRate?: number;
+  /**
+   * Host only. Keep the whiteboard in this browser's local storage and restore it
+   * when `startPlugin` is called again with `enableCache: true` after a reload
+   * (emits `CACHE_RESTORED`).
+   * Default `false`; hot-updatable.
+   *
+   * - Omitted: never reads, writes or deletes the cache.
+   * - Explicit `false` (start or update): stops saving and deletes the cache; the call resolves once the deletion is done.
+   * - Turned on at runtime: saves from now on, does not read the old cache.
+   * - Not restored: undo / redo stacks; content inserted from local files
+   *   (`File` / `Blob` / `blob:` / `data:` / canvas) — such windows are dropped
+   *   with their annotations; password-protected PDFs.
+   * - `clear` only clears the current page. `stopPlugin` keeps the cache and resolves once the last write is done.
+   * - The cache is separated by `sdkAppId`, `roomId`, `userId` and `cacheKey`; a different
+   *   value in any of them starts without restore.
+   * - Takes effect only after `enterRoom()` has succeeded: a session started before joining (or
+   *   while joining) neither reads, writes nor deletes the cache. The key is fixed at start, so after
+   *   `switchRoom()` the session keeps saving under the previous room.
+   */
+  enableCache?: boolean;
+  /**
+   * Host only. Suffix of the storage key, `[A-Za-z0-9_-]{1,64}`; no suffix by
+   * default. Use it to keep separate caches for different scenes of the same
+   * user in the same room. Checked only at `startPlugin`.
+   */
+  cacheKey?: string;
+  /**
+   * Host only. Cache lifetime in seconds, positive integer, default `86400`.
+   * Checked only at `startPlugin`; changing it at runtime has no effect on the
+   * current session.
+   */
+  cacheExpire?: number;
 }
 
 /** Apps menu item. `board` inserts a sub-whiteboard window, `snapshot` downloads one frame. */
@@ -999,6 +1041,42 @@ export interface WhiteboardLayerStateInfo {
   layers: WhiteboardLayerInfo[];
 }
 
+/** An item in `CACHE_RESTORED.dropped`: a window or layer that could not be restored. */
+export interface WhiteboardHistoryDroppedItem {
+  kind: 'window' | 'layer';
+  /** Window id or layer id before the reload. */
+  id: string;
+  /** `'image' | 'video' | 'canvas' | 'pdf' | 'ppt'`; `undefined` for a window without content. */
+  contentType?: string;
+  /** Window title; for a local-file layer, the file name. */
+  name?: string;
+  /** Window only: page count. */
+  pageCount?: number;
+  /** Layer only: board it was on (`'m'` = main board). */
+  winId?: string;
+  /** Layer only: page index (0-based). */
+  pageIndex?: number;
+  /** Strokes dropped with it. Always `0` for a layer: strokes belong to the page and are restored. */
+  strokeCount: number;
+  /**
+   * - `local-source` — from a local file, `blob:` / `data:` URL or canvas; unavailable after a reload;
+   * - `unsupported`  — password-protected PDF, or creation failed while restoring.
+   */
+  reason: 'local-source' | 'unsupported';
+}
+
+/** Payload carried by `CACHE_RESTORED` (host only). */
+export interface WhiteboardHistoryRestoredInfo {
+  /** When the snapshot was saved (ms). */
+  savedAt: number;
+  /** Restored strokes, including text and strokes inside windows. */
+  strokeCount: number;
+  windowCount: number;
+  layerCount: number;
+  /** Windows / layers that were not restored; empty when everything was restored. */
+  dropped: WhiteboardHistoryDroppedItem[];
+}
+
 /**
  * Whiteboard Plugin Class.
  *
@@ -1064,6 +1142,8 @@ export default class Whiteboard {
   on(event: WhiteboardEvent.WINDOW_STATE_CHANGED     | 'window-state-changed',      handler: (info: WhiteboardWindowStateInfo) => void): this;
   /** Subscribe to `LAYER_STATE_CHANGED` (host only). */
   on(event: WhiteboardEvent.LAYER_STATE_CHANGED      | 'layer-state-changed',       handler: (info: WhiteboardLayerStateInfo) => void): this;
+  /** Subscribe to `CACHE_RESTORED` (host only). Replayed once to late subscribers. */
+  on(event: WhiteboardEvent.CACHE_RESTORED           | 'cache-restored',            handler: (info: WhiteboardHistoryRestoredInfo) => void): this;
 
   /** Subscribe-once helpers (same overloads as `on`). */
   once(event: WhiteboardEvent.AVAILABLE              | 'available',                 handler: (info: WhiteboardAvailableInfo) => void): this;
@@ -1075,6 +1155,7 @@ export default class Whiteboard {
   once(event: WhiteboardEvent.PAGE_STATE_CHANGED     | 'page-state-changed',        handler: (info: WhiteboardPageStateInfo) => void): this;
   once(event: WhiteboardEvent.WINDOW_STATE_CHANGED   | 'window-state-changed',      handler: (info: WhiteboardWindowStateInfo) => void): this;
   once(event: WhiteboardEvent.LAYER_STATE_CHANGED    | 'layer-state-changed',       handler: (info: WhiteboardLayerStateInfo) => void): this;
+  once(event: WhiteboardEvent.CACHE_RESTORED         | 'cache-restored',            handler: (info: WhiteboardHistoryRestoredInfo) => void): this;
 
   /** Unsubscribe a previously registered handler. Pass no `handler` to remove all for the event. */
   off(event: WhiteboardEvent | `${WhiteboardEvent}`, handler?: (...args: any[]) => void): this;
