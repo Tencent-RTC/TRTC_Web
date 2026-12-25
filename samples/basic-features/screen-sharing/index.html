@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Screen Sharing</title>
+    <title>Start Screen Sharing</title>
     <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
     <link href="./style.css" rel="stylesheet" type="text/css" />
     <link
@@ -11,7 +11,8 @@
       rel="stylesheet"
     />
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script src="../../components/video-views.js" defer></script>
@@ -30,10 +31,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="screenSharing.title">Start Screen Sharing</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="screenSharing.title">Screen Sharing</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -66,6 +67,10 @@
                 <option value="720p_2">720p_2</option>
                 <option value="1080p" selected>1080p (default)</option>
                 <option value="1080p_2">1080p_2</option>
+                <option value="1440p">1440p (2K)</option>
+                <option value="1440p_2">1440p_2 (2K)</option>
+                <option value="4K">4K</option>
+                <option value="4K_2">4K_2</option>
               </select>
             </div>
             <div class="option-item">
@@ -86,7 +91,7 @@
             </div>
           </div>
           <div class="btn-list">
-            <button id="start-share-btn" class="btn" onclick="startShare()">
+            <button id="start-share-btn" class="btn" onclick="startShare()" disabled>
               <span class="btn-text" data-i18n="quickStart.startScreenShare">Start Screen Share</span>
             </button>
             <button
@@ -101,7 +106,8 @@
         </section>
         <invite-section id="invite-section-el"></invite-section>
       </div>
-      <video-views local-title="Local Screen" remote-title="Remote Screen" local-id="local-screen-view" remote-id="remote-screen-view"></video-views>
+      <video-views local-title="Local Screen" remote-title="Remote Screen" local-id="local-screen-view" remote-id="remote-screen-view" local-placeholder-key="video.screenNotShared" remote-placeholder-key="video.noRemoteScreen"></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>

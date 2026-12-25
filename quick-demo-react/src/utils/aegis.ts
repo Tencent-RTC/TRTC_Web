@@ -3,9 +3,10 @@ const isDev = location.origin.includes('localhost') || location.origin.includes(
 
 export const DEMOKEY = isProd ? 'v5QuickDemoReact' : 'v5QuickDemoReactDev';
 
+// dev 和 prod 共用同一个上报 key，两侧数据靠 ext2 的 DEMOKEY 区分
 const AEGIS_ID = {
-  dev: 'iHWefAYqBEHVFrSxnV',
-  prod: 'iHWefAYqVGQzlNLveU',
+  dev: 'aZ4YnHDzvqKLzz7o56',
+  prod: 'aZ4YnHDzvqKLzz7o56',
 };
 
 let aegis: any = null;

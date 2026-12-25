@@ -16,18 +16,21 @@
  */
 async function demoEnterRoom(trtc, options = {}) {
   try {
-    const { sdkAppId, sdkSecretKey, userId, roomId, userSig } = initParams();
-    const enterOptions = { roomId, sdkAppId, userId, userSig };
+    const { sdkAppId, sdkSecretKey, userId, userSig, ...roomParams } = await initParams();
+    const enterOptions = { ...roomParams, sdkAppId, userId, userSig };
     if (options.scene) enterOptions.scene = options.scene;
     if (options.role) enterOptions.role = options.role;
+    Object.assign(enterOptions, getExtraRoomOptions());
 
-    if (options.beforeEnter) await options.beforeEnter({ sdkAppId, sdkSecretKey, userId, roomId, userSig }, trtc);
+    bindKickedOutNotice(trtc);
+    const params = { sdkAppId, sdkSecretKey, userId, userSig, ...roomParams };
+    if (options.beforeEnter) await options.beforeEnter(params, trtc);
     await trtc.enterRoom(enterOptions);
-    if (options.afterEnter) await options.afterEnter({ sdkAppId, sdkSecretKey, userId, roomId, userSig }, trtc);
+    if (options.afterEnter) await options.afterEnter(params, trtc);
 
     switchButtonStatus('enter-btn', 'exit-btn', true);
     reportSuccessEvent('enterRoom', sdkAppId);
-    refreshLink({ sdkAppId, sdkSecretKey, roomId });
+    await refreshLink({ sdkAppId, sdkSecretKey, ...roomParams });
   } catch (error) {
     reportFailedEvent({ name: 'enterRoom', roomId: 0, error });
     throw error;
@@ -64,5 +67,6 @@ async function demoExitRoom(trtc, options = {}) {
 function bindRemoteVideo(trtc, viewId = 'remote-video-view') {
   trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
     trtc.startRemoteVideo({ userId, streamType, view: viewId });
+    setRemoteVideoUser(userId, viewId);
   });
 }

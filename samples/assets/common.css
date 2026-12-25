@@ -8,24 +8,106 @@
   padding: 0;
 }
 
-/* Layout */
-main {
-  width: 60%;
-  /* min-width: 840px; */
-  margin: 25px auto;
+/* Layout: 左侧导航 + 右侧内容区（侧栏样式见 components/side-nav.js） */
+body {
   display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
-  background-color: white;
-  padding: 20px;
-  border-radius: 32px;
-  box-shadow: 0 8px 24px rgba(66, 110, 175, 0.06),
-  0 6px 8px rgba(32, 77, 141, 0.08);
+  height: 100vh;
+  overflow: hidden;
+  background-color: #f2f7f8;
+  background-image: url("https://web.sdk.qcloud.com/trtc/webrtc/v5/demo/samples/assets/background.png");
 }
 
-body {
-  background-image: url("https://web.sdk.qcloud.com/trtc/webrtc/v5/demo/samples/assets/background.png");
+main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100vh;
+  /* 不做 border-box 的话 padding 会撑出视口，底部被 body 的 overflow:hidden 裁掉 */
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 内容居中，所以滚动条一出现/消失（如折叠某张卡片改变页面高度）内容就会横向跳 7px；
+     both-edges 常驻左右各一条滚动条宽度，既锁死内容宽度，又让内容停在真正的居中位置 */
+  scrollbar-gutter: stable both-edges;
+  margin: 0;
+  padding: 20px 32px 28px;
+  background-color: #f2f7f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 页面大标题两种模式下都不展示：独立打开时侧栏已高亮当前 demo，嵌入文档站时宿主页面自己就有标题。
+   注意别把 h1 从 DOM 里删掉 —— utils.js 的 stopMediaTracks 靠它的文案判断该停哪种轨 */
+main h1 {
+  display: none;
+}
+
+:root {
+  /* 单栏模式下内容不跟着内容区一起拉伸 */
+  --demo-content-width: 1080px;
+  /* 视频空状态的图标，只当 mask 用，颜色取 currentColor */
+  --video-off-icon: url("../icons/video-off.svg");
+}
+
+main > * {
+  width: 100%;
+  max-width: var(--demo-content-width);
+  /* 弹性子项默认会收缩：内容超一屏时 .video-container 被压扁且 main 不出滚动条，画面被裁死；锁成不收缩才能让 main 滚 */
+  flex: 0 0 auto;
+}
+
+/* 宽屏且页面有视频区时：左配置、右视频。左右由 DOM 顺序决定 —— .feature-container 在视频区之前，
+   给视频加 order 反而会把它推回左栏。窄屏放不下就不拆栏，维持上下布局；嵌入模式下同样生效 */
+@media screen and (min-width: 1280px) {
+  main:has(> .video-container, > video-views) {
+    /* 两栏各自限宽并整体居中：超宽屏下视频不会被拉得过大、两栏之间也不会留出很宽的空档 */
+    --demo-content-width: none;
+    display: grid;
+    grid-template-columns: minmax(500px, 560px) minmax(0, 640px);
+    justify-content: center;
+    align-items: start;
+    align-content: start;
+    column-gap: 24px;
+  }
+
+  /* 视频栏比整行窄，视频改上下排列才够大（本地流/远端流上下两张卡片） */
+  main:has(> .video-container, > video-views) .video-container {
+    flex-direction: column;
+  }
+
+  main:has(> .video-container, > video-views) .video-sub-container {
+    width: 100%;
+  }
+}
+
+/* 嵌入模式下宿主栏比独立打开窄（文档正文栏常见 1000-1200），把上面那套「左操作区 / 右视频」
+   的断点降到 1024，其余取值与独立打开逐条一致；1280 以上由上面那条统一生效 */
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  body.in-iframe main:has(> .video-container, > video-views) {
+    --demo-content-width: none;
+    display: grid;
+    grid-template-columns: minmax(500px, 560px) minmax(0, 640px);
+    justify-content: center;
+    align-items: start;
+    align-content: start;
+    column-gap: 24px;
+  }
+
+  body.in-iframe main:has(> .video-container, > video-views) .video-container {
+    flex-direction: column;
+  }
+
+  body.in-iframe main:has(> .video-container, > video-views) .video-sub-container {
+    width: 100%;
+  }
+}
+
+/* 超宽屏下视频列 640 已经够大，让给配置栏：配置栏卡在 560 时 .form-control 只剩 94px，
+   SDKSecretKey 这个 placeholder 都显示不全。断点取 1700 是临界值，再低配置栏会被压到上限以下 */
+@media screen and (min-width: 1700px) {
+  main:has(> .video-container, > video-views) {
+    grid-template-columns: minmax(500px, 720px) minmax(0, 560px);
+  }
 }
 
 /* Typography */
@@ -63,22 +145,111 @@ h3 {
   margin: 3px 0;
 }
 
+/* 说明问号 + hover 气泡：步骤标题行、邀请区共用。
+   视觉对齐 params-form 的字段说明气泡；那边用自身的 --help-icon-* 变量把气泡左沿
+   对齐到输入框列，而这里问号跟在标题右侧，所以单独定一份。
+   气泡是绝对定位，left: 0 对齐的是「问号所在的那一行」，用它的行（.invite-header /
+   .section-header）必须 position: relative */
+.field-help {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #1c66e5;
+  color: #ffffff;
+  /* 问号是 h3 的兄弟节点，继承不到 h3 的 Oxygen，
+     不显式指定会落到浏览器默认的 Times，字形和 params-form 的「?」对不上 */
+  font-family: "Oxygen";
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  /* quick-start 未进房时把整块 .step-section 设成 pointer-events:none，
+     而这段说明恰恰是给「还没进房、不知道怎么邀请」的人看的，单独放行 */
+  pointer-events: auto;
+}
+
+.field-tip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  /* 视觉间距用透明内边距撑，别用 top 偏移：气泡是问号的子元素，留缝会让鼠标移进气泡时中途掉 hover */
+  padding-top: 6px;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 48px));
+  font-family: "Oxygen";
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  color: #4f586b;
+  cursor: auto;
+  opacity: 0;
+  visibility: hidden;
+  /* 问号正下方是一条死区（原因见下面 ::after 那条），兜底让气泡晚 0.3s 才真正不可见：
+     这期间它仍可被指到，鼠标拐进气泡就重新 hover 上 */
+  transition: opacity 0.15s ease, visibility 0s linear 0.3s;
+}
+
+.field-tip-body {
+  display: block;
+  padding: 8px 10px;
+  background-color: #ffffff;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(66, 110, 175, 0.18);
+}
+
+/* :visited 单独给色，否则点过之后变成浏览器默认的紫色 */
+.field-tip a,
+.field-tip a:visited {
+  color: #1c66e5;
+}
+
+/* keep-all 让中文链接只在空格处折行：短标签（如「腾讯云控制台」）不会被腰斩 */
+.field-tip a {
+  word-break: keep-all;
+}
+
+.field-help:hover .field-tip,
+.field-help:focus-visible .field-tip {
+  opacity: 1;
+  visibility: visible;
+  /* 立刻显示，上面那条 0.3s 延迟只用于隐藏 */
+  transition-delay: 0s;
+}
+
+/* 问号在行右侧、气泡左沿对齐整行 —— 标题比气泡宽时（英文标题往往如此），气泡右边界落在
+   问号左边，问号正下方那一带既不属于问号也不属于气泡，鼠标打这儿过 hover 就断了。
+   补一块透明区域接上，横向跨整行、纵向从行中线探到行底下 18px（正好是标题行的下外边距，
+   不会盖住下面的控件）。必须挂在问号身上：命中它才算「悬停在问号上」，气泡才不会收；
+   挂在标题上则只算悬停标题，起不到保持作用 */
+.invite-header .field-help::after,
+.section-header .field-help::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  bottom: -18px;
+  left: 0;
+  right: 0;
+}
+
 /* Feature Container */
 .feature-container {
   width: 100%;
 }
 
-/* Section Cards */
+/* Section Cards：白底 + 细边框的极简卡（跟声网一致的克制风格，不用投影） */
 section {
-  padding: 1rem;
-  background-image: linear-gradient(
-    rgb(237, 242, 252),
-    rgb(255, 255, 255) 66.15%
-  );
-  border-radius: 16px;
-  margin-bottom: 1rem;
-  box-shadow: 0 8px 24px rgba(66, 110, 175, 0.06),
-    0 6px 8px rgba(32, 77, 141, 0.08);
+  padding: 0.85rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e3e7ef;
+  border-radius: 8px;
+  margin-bottom: 0.85rem;
 }
 
 section:not(:last-child) {
@@ -90,22 +261,117 @@ section:not(:last-child) {
   width: 100%;
   display: flex;
   justify-content: center;
+  /* 卡片之间的间距用 gap，卡片本身不再留 padding，视频才能铺满卡片 */
+  gap: 16px;
+  align-items: flex-start;
   max-width: 100%;
   overflow: hidden;
 }
 
+/* .video-container 是类选择器，优先级高于下面的 main > *，不显式压回来的话自带视频区的页面会比 <video-views> 的宽 */
+main > .video-container {
+  max-width: var(--demo-content-width);
+}
+
+/* 视频区做成卡片，与右侧步骤卡片同一套视觉（白底 + 细边框），两栏顶部才能对齐 */
 .video-sub-container {
-  width: 50%;
-  padding: 8px;
+  width: calc(50% - 8px);
+  padding: 0;
   max-width: 100%;
   box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #e3e7ef;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
+/* 卡片头部的灰底/下边框挂在这里而不是 h2 上：右侧还要放远端 userId，需要一行两列 */
+.video-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0.6rem 0.9rem;
+  background-color: #f7f9fc;
+  border-bottom: 1px solid #e3e7ef;
+}
+
+/* 卡片标题：左对齐、与步骤卡片标题同一量级（不再是页面级大标题） */
+.video-sub-container h2 {
+  margin: 0;
+  padding: 0;
+  /* userId 长起来会挤标题，这里不让步，让它先去截断 */
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* 远端 userId：长度由对端决定，要能收缩并打省略号，别把标题挤没 */
+.video-user-id {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #8b95a8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-user-id:empty {
+  display: none;
+}
+
+/* 没有远端画面时不把 userId 留在标题栏上：跟着 video 元素走，页面不必再监听停流事件 */
+.video-head:not(:has(+ .video-view video)) .video-user-id {
+  display: none;
+}
+
+/* 画面满铺卡片：卡片自身有边框和头部灰条分隔，画面不必再做取景框 */
 .video-view {
+  position: relative;
   aspect-ratio: 16 / 9;
-  background-color: black;
+  /* 占位色要能被白色卡片衬出来，别再调浅 */
+  background-color: #eef1f6;
   max-width: 100%;
   overflow: hidden;
+}
+
+/* SDK 停止推拉流会移除 <video>，所以有 video 元素才算真有画面 */
+.video-view:has(video) {
+  background-color: black;
+}
+
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 16px;
+  color: #5d6b82;
+  font-family: "Oxygen";
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* 大面积留白里放个图标，空状态才像"设计过的"而不是没渲染出来 */
+.video-placeholder::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  background-color: currentColor;
+  opacity: 0.42;
+  -webkit-mask: var(--video-off-icon) center / contain no-repeat;
+  mask: var(--video-off-icon) center / contain no-repeat;
+}
+
+.video-view:has(video) .video-placeholder {
+  display: none;
 }
 
 .video-view video {
@@ -157,7 +423,56 @@ section:not(:last-child) {
   vertical-align: middle;
 }
 
+/* 参数调节行：说明文字 + 滑块 + 右侧数值（美颜、虚拟背景、人脸检测等页面共用） */
+.slider-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.slider-item label {
+  white-space: nowrap;
+}
+
+.slider-item input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 320px;
+}
+
+.slider-value {
+  min-width: 28px;
+  text-align: right;
+  color: #4f586b;
+  font-size: 0.85rem;
+}
+
 /* Invite Link */
+/* 带说明问号的标题行：邀请区标题、步骤标题共用。
+   问号放在 h3 外面而不是里面 —— 各页脚本会执行 `querySelector('h3').textContent = ...`，
+   放进 h3 内部会被整段清掉 */
+.invite-header,
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  /* 作为说明气泡的定位基准：气泡左对齐标题行，而不是以「?」为中心展开 ——
+     后者会让气泡从问号向两侧各探出 120px，窄屏下直接把卡片右边界顶出去 */
+  position: relative;
+}
+
+.invite-header h3,
+.section-header h3 {
+  margin-bottom: 0;
+}
+
+/* 注意：别给 invite-section 内部的 <section> 设 overflow: auto —— 里面那个绝对定位的
+   说明气泡（.field-tip）即使 opacity:0 / visibility:hidden 几何位置依然存在、会撑大
+   scrollHeight，卡片右侧就会冒出一条谁也点不动的滚动条。气泡本身不需要放开裁切，
+   因为它不会被 section 裁掉（只可能被祖先的 overflow 裁）。 */
+
 .invite-input {
   border: 1px solid #d5d5d5;
   border-left: none;
@@ -170,10 +485,11 @@ section:not(:last-child) {
   padding: 1px 6px;
 }
 
+/* 不留 padding-top：说明文案已收进问号气泡，标题到输入框的间距交给 .invite-header 的
+   margin-bottom（与其它 section 的 h3 一致）。两层叠加会多出 13px 空白 */
 .copy {
   display: flex;
   align-items: center;
-  padding-top: 0.8rem;
   gap: 0;
 }
 
@@ -331,22 +647,54 @@ select {
   }
 }
 
-/* Iframe Mode */
+/* Iframe Mode: 导航由外层页面提供，且必须回到普通文档流，外层才能量到真实高度 */
 body.in-iframe {
+  display: block;
+  height: auto;
+  overflow: visible;
   background-image: none !important;
 }
 
-body.in-iframe header-nav {
+body.in-iframe side-nav {
   display: none;
 }
 
 body.in-iframe main {
   width: 100%;
+  height: auto;
+  overflow: visible;
   margin: 0;
-  border-radius: 0;
-  box-shadow: none;
   padding: 0;
-  overflow-x: hidden;
+  background-color: #ffffff;
+  /* 嵌入模式下滚动条本身是隐藏的（body.in-iframe 的 scrollbar-width:none），
+     不会因为出现/消失顶动内容，就别白占 30px */
+  scrollbar-gutter: auto;
+}
+
+body.in-iframe main > * {
+  max-width: none;
+}
+
+/* 嵌入模式：整个视频区按系数收窄（卡仍各占一半 / 满宽），卡窄了 16:9 的高度跟着降，
+   整页高度就能收进宿主给的额度里。系数由 utils.js 二分算出来，没给额度时就是原尺寸 */
+body.in-iframe .video-container {
+  max-width: calc(var(--demo-video-scale, 1) * 100%);
+  margin-inline: auto;
+}
+
+/* 嵌入模式能用的高度由宿主视口决定，纵向节奏整体收一档：卡片内边距、卡片间距、
+   卡片标题下留白各减几个像素，整页累积下来能省 50px 上下 */
+body.in-iframe section {
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+/* 标题留白只认 section 的直接子元素：邀请区的 h3 包在 .invite-header 里，
+   那边由下面这条一起收，重复写会把它的 margin-bottom: 0 顶掉 */
+body.in-iframe section > h3,
+body.in-iframe .invite-header,
+body.in-iframe .section-header {
+  margin-bottom: 12px;
 }
 
 body.in-iframe {
@@ -371,20 +719,94 @@ html:has(body.in-iframe)::-webkit-scrollbar {
   height: 0;
 }
 
-@media screen and (min-width: 1024px) {
+@media screen and (max-width: 768px) {
+  /* 给悬浮的导航开关留位置 */
   main {
-    width: 90%;
-    max-width: 1220px;
+    padding: 64px 16px 32px;
   }
 
-  .feature-container {
-    min-width: 800px;
-    max-width: 1180px;
+  main > * {
+    max-width: none;
   }
 }
 
-@media screen and (max-width: 1024px) {
-  main {
-    width: 90%;
+/* ---- 全站统一的页面内提示（配合 utils.js 的 showToast）---- */
+/* 提到公共层是因为原生 alert 会阻塞操作、且样式与页面完全脱节 */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: "Oxygen", sans-serif;
+  font-size: 0.9rem;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: toast-slide-in 0.3s ease, toast-fade-out 0.3s ease 2.7s forwards;
+  max-width: 320px;
+  word-break: break-word;
+}
+
+.toast.info {
+  background-color: #0d6efd;
+}
+
+.toast.success {
+  background-color: #52c41a;
+}
+
+.toast.warning {
+  background-color: #fa8c16;
+}
+
+/* error 往往是用户需要读完的指引，去掉 CSS 自动淡出，改由 JS 控制以支持 hover 暂停 */
+.toast.error {
+  background-color: #cf1322;
+  animation: toast-slide-in 0.3s ease;
+}
+
+.toast.fade-out {
+  animation: toast-fade-out 0.3s ease forwards;
+}
+
+@keyframes toast-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  /* 320px 的 max-width 在 360 视口下会顶到屏幕边缘，窄屏改成左右贴边 */
+  #toast-container {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .toast {
+    max-width: none;
   }
 }

@@ -1,0 +1,27 @@
+/* 选项行、滑块行来自 assets/common.css，这里只补本页特有的东西 */
+.option-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 12px 0;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+}
+
+.option-item select,
+.option-item label[for="face-centering"] {
+  margin-left: 6px;
+}
+
+.url-input {
+  flex: 1 1 auto;
+  min-width: 10rem;
+  font-size: 0.8rem;
+  color: #4f586b;
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 6px;
+}

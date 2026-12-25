@@ -9,9 +9,10 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Audio Player PCM</title>
+    <title>Play PCM Audio</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script
@@ -33,10 +34,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="audioPlayerPcm.title">Play PCM Audio</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="audioPlayerPcm.title">Audio Player PCM</h1>
         <params-form></params-form>
 
         <!-- Step 2: Enter / Exit Room -->
@@ -57,10 +58,10 @@
         <section>
           <h3><span class="step-badge">3</span><span data-i18n="audioPlayerPcm.description">Play PCM audio using AudioPlayer plugin</span></h3>
           <div class="btn-list">
-            <button id="create-player-btn" class="btn" onclick="openModal()">
+            <button id="create-player-btn" class="btn" onclick="openModal()" disabled>
               <span class="btn-text" data-i18n="audioPlayerPcm.createPlayer">Create PCM Player</span>
             </button>
-            <button id="toggle-mic-btn" class="btn" onclick="toggleMicrophone()">
+            <button id="toggle-mic-btn" class="btn" onclick="toggleMicrophone()" disabled>
               <span class="btn-text" data-i18n="audioPlayerPcm.micOff">Mic Off</span>
             </button>
           </div>
@@ -74,6 +75,7 @@
 
         <invite-section id="invite-section-el"></invite-section>
       </div>
+      <doc-link></doc-link>
     </main>
 
     <!-- Modal: Create PCM Player -->

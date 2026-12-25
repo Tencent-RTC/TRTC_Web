@@ -35,8 +35,9 @@
   font-family: "Oxygen";
   font-size: 0.85rem;
   color: #636363;
-  background: #fafbfc;
-  border-top: 1px solid #f0f0f0;
+  /* 与视频卡片头部同一套灰底/描边，当成卡片页脚 */
+  background: #f7f9fc;
+  border-top: 1px solid #e3e7ef;
 }
 
 .status-dot {
@@ -120,61 +121,4 @@
   max-width: 140px;
 }
 
-#toast-container {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.toast {
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-family: "Oxygen", sans-serif;
-  font-size: 0.9rem;
-  color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
-  max-width: 320px;
-  word-break: break-word;
-}
-
-.toast.success {
-  background-color: #52c41a;
-}
-
-.toast.error {
-  background-color: #cf1322;
-  animation: slideIn 0.3s ease;
-}
-
-.toast.fade-out {
-  animation: fadeOut 0.3s ease forwards;
-}
-
-.toast.info {
-  background-color: #0d6efd;
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
+/* Toast 样式已提升到 assets/common.css（全站共用），此处不再重复定义 */

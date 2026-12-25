@@ -9,9 +9,10 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Quick Start</title>
+    <title>Basic Audio & Video Call</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script
@@ -28,10 +29,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="quickStart.title">Basic Audio & Video Call</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="quickStart.title">Quick Start</h1>
 
         <!-- Step 1: Parameters -->
         <div class="step-section" id="step-1">
@@ -98,15 +99,23 @@
 
       <div class="video-container">
         <div class="video-sub-container">
-          <h2 data-i18n="quickStart.localStream">Local Stream</h2>
-          <div id="local-video-view" class="video-view"></div>
+          <div class="video-head">
+            <h2 data-i18n="quickStart.localStream">Local Stream</h2>
+          </div>
+          <div id="local-video-view" class="video-view">
+            <div class="video-placeholder" data-i18n="video.cameraOff"></div>
+          </div>
           <div id="local-status" class="video-status">
             <span class="status-dot offline"></span>
             <span class="status-text" data-i18n="quickStart.notPublished">Not published</span>
           </div>
           <div id="local-screen-wrapper" class="local-screen-wrapper" style="display: none">
-            <h2 data-i18n="quickStart.localScreen">Local Screen</h2>
-            <div id="local-screen-view" class="video-view"></div>
+            <div class="video-head">
+              <h2 data-i18n="quickStart.localScreen">Local Screen</h2>
+            </div>
+            <div id="local-screen-view" class="video-view">
+              <div class="video-placeholder" data-i18n="video.screenNotShared"></div>
+            </div>
             <div id="screen-status" class="video-status">
               <span class="status-dot offline"></span>
               <span class="status-text" data-i18n="quickStart.noScreenSharing">No screen sharing</span>
@@ -114,18 +123,29 @@
           </div>
         </div>
         <div class="video-sub-container">
-          <h2 data-i18n="quickStart.remoteStream">Remote Stream</h2>
-          <div id="remote-video-view" class="video-view"></div>
+          <div class="video-head">
+            <h2 data-i18n="quickStart.remoteStream">Remote Stream</h2>
+            <span class="video-user-id"></span>
+          </div>
+          <div id="remote-video-view" class="video-view">
+            <div class="video-placeholder" data-i18n="video.noRemoteCamera"></div>
+          </div>
           <div id="remote-status" class="video-status">
             <span class="status-dot offline"></span>
             <span class="status-text" data-i18n="quickStart.noRemoteUser">No remote user</span>
           </div>
           <div id="remote-screen-wrapper" class="local-screen-wrapper" style="display: none">
-            <h2 data-i18n="quickStart.remoteScreen">Remote Screen</h2>
-            <div id="remote-screen-view" class="video-view"></div>
+            <div class="video-head">
+              <h2 data-i18n="quickStart.remoteScreen">Remote Screen</h2>
+              <span class="video-user-id"></span>
+            </div>
+            <div id="remote-screen-view" class="video-view">
+              <div class="video-placeholder" data-i18n="video.noRemoteScreen"></div>
+            </div>
           </div>
         </div>
       </div>
+      <doc-link></doc-link>
     </main>
 
     <!-- Toast Container -->

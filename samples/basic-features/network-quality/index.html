@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Detect Network Quality</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="networkQuality.title">Detect Network Quality</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="networkQuality.detectNetwork">Detect network quality</span></h3>
+          <span class="note" data-i18n="networkQuality.note">The test runs for about 15 seconds and consumes a small amount of audio/video duration.</span>
+          <div class="btn-list">
+            <button id="start-network-test-btn" class="btn" onclick="startNetworkQualityTest()">
+              <span class="btn-text" data-i18n="networkQuality.startDetect">Start Detection</span>
+            </button>
+          </div>
+          <p class="test-status" id="test-status"></p>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="networkQuality.result">Detection result</span></h3>
+          <div class="quality-cards">
+            <div class="quality-card" id="uplink-card">
+              <h4 data-i18n="networkQuality.uplink">Uplink</h4>
+              <p class="quality-value" id="uplink-quality">-</p>
+              <p class="quality-detail" id="uplink-detail"></p>
+            </div>
+            <div class="quality-card" id="downlink-card">
+              <h4 data-i18n="networkQuality.downlink">Downlink</h4>
+              <p class="quality-value" id="downlink-quality">-</p>
+              <p class="quality-detail" id="downlink-detail"></p>
+            </div>
+          </div>
+          <p class="test-advice" id="test-advice"></p>
+        </section>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

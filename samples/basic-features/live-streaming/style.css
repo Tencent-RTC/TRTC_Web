@@ -1,4 +1,7 @@
-section:not(:nth-child(4)) {
+/* 限定为 feature-container 的直接子元素：原写法 section:not(...) 是全局选择器，
+   会连 invite-section 内部的 <section> 一起命中 —— 那里有绝对定位的说明气泡，
+   即使隐藏状态也会撑大 scrollHeight，于是邀请卡片右侧多出一条滚动条 */
+.feature-container > section:not(:nth-child(4)) {
   overflow: auto;
 }
 

@@ -51,10 +51,12 @@ trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
   if (streamType === TRTC.TYPE.STREAM_TYPE_SUB) {
     // Remote screen share
     trtc.startRemoteVideo({ userId, streamType, view: 'remote-screen-view' });
+    setRemoteVideoUser(userId, 'remote-screen-view');
     document.getElementById('remote-screen-wrapper').style.display = 'block';
   } else {
     // Remote camera
     trtc.startRemoteVideo({ userId, streamType, view: 'remote-video-view' });
+    setRemoteVideoUser(userId);
   }
   remoteUserId = userId;
   updateRemoteStatus(true, t('quickStart.userJoined', { userId }));
@@ -158,30 +160,7 @@ function setButtonDisabled(id, disabled) {
 }
 
 // -------- Toast --------
-function removeToast(toast) {
-  toast.classList.add('fade-out');
-  toast.addEventListener('animationend', () => toast.remove(), { once: true });
-}
-
-function showToast(message, type = 'info') {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-
-  if (type === 'error') {
-    let timer = setTimeout(() => removeToast(toast), 3000);
-    toast.addEventListener('mouseenter', () => {
-      clearTimeout(timer);
-    });
-    toast.addEventListener('mouseleave', () => {
-      timer = setTimeout(() => removeToast(toast), 3000);
-    });
-  } else {
-    setTimeout(() => toast.remove(), 3000);
-  }
-}
+// showToast 由 util/utils.js 提供（全站共用）
 
 // -------- Status Updates --------
 function updateLocalStatus(online, text) {
@@ -208,8 +187,9 @@ function updateScreenStatus(online, text) {
 // -------- Step 2: Enter Room --------
 async function enterRoom() {
   try {
-    const { sdkAppId, sdkSecretKey, userId, roomId, userSig } = initParams();
-    await trtc.enterRoom({ roomId, sdkAppId, userId, userSig });
+    const { sdkAppId, sdkSecretKey, userId, userSig, ...roomParams } = await initParams();
+    bindKickedOutNotice(trtc);
+    await trtc.enterRoom({ ...roomParams, ...getExtraRoomOptions(), sdkAppId, userId, userSig });
     isInRoom = true;
     reportSuccessEvent('enterRoom', sdkAppId);
 
@@ -234,7 +214,7 @@ async function enterRoom() {
     document.getElementById('exit-btn').disabled = false;
 
     // Generate invite link
-    refreshLink({ sdkAppId, sdkSecretKey, roomId });
+    await refreshLink({ sdkAppId, sdkSecretKey, ...roomParams });
   } catch (error) {
     reportFailedEvent({ name: 'enterRoom', roomId: 0, error });
     showToast(`${t('quickStart.enterRoomFailed')}: ${error.message || error}`, 'error');

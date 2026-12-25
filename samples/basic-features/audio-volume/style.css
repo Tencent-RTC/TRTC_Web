@@ -1,5 +1,7 @@
-.volume-detect {
+.volume-hint {
   margin: 12px 0;
+  color: #4f586b;
+  font-size: 0.85rem;
 }
 
 .option-container {
@@ -9,25 +11,22 @@
 }
 
 .option-item {
+  display: flex;
+  align-items: center;
   margin-right: 12px;
 }
 
-.option-item:first-child {
-  display: flex;
-  align-items: center;
+.option-item label {
+  white-space: nowrap;
 }
 
-#enable-background {
+.option-item input[type="checkbox"] {
   zoom: 1.3;
   margin-right: 3px;
 }
 
 select {
   font-size: 0.9rem;
-}
-
-.volume-adjust .btn-list {
-  margin: 18px 0;
 }
 
 .volume-display {
@@ -48,6 +47,86 @@ select {
   margin-top: 6px;
 }
 
-#local-volume-detect {
-  margin-right: 12px;
+/* ---- 视频预览框左下角的麦克风角标（同时是音量显示器）---- */
+.av-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+}
+
+/* 角标的底子可能是黑色画面也可能是浅色占位，半透明深底+白图标两边都压得住 */
+.av-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(20, 24, 33, 0.62);
+  color: #ffffff;
+}
+
+.av-glyph {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* 音量做成图标自身的液位：底下是白色图标，上面叠同一个图标的绿色版本，
+   用 clip-path 从底部露出来。两层尺寸必须完全一致，否则液位边和图标边对不齐 */
+.av-level {
+  position: absolute;
+  inset: 0;
+  /* 默认整块裁掉；JS 按 volume 收窄顶部的裁切量 */
+  clip-path: inset(100% 0 0 0);
+  /* 回调最小间隔 200ms，过渡让液位起伏平滑但又不拖 */
+  transition: clip-path 0.15s linear;
+}
+
+.av-level .av-mic-icon {
+  color: #22c55e;
+}
+
+button.av-mic {
+  cursor: pointer;
+}
+
+button.av-mic:hover {
+  background-color: rgba(20, 24, 33, 0.8);
+}
+
+/* 不加 opacity：角标首先是音量显示器，进房前用半透明洗白后压在浅色占位上就糊了 */
+button.av-mic:disabled {
+  cursor: not-allowed;
+}
+
+.av-mic-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.av-badge.muted .av-mic {
+  background-color: #e5484d;
+}
+
+/* 静音后不展示音量 */
+.av-badge.muted .av-level {
+  display: none;
+}
+
+.av-icon-off {
+  display: none;
+}
+
+.av-badge.muted .av-icon-on {
+  display: none;
+}
+
+.av-badge.muted .av-icon-off {
+  display: block;
 }

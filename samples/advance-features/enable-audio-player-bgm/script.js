@@ -20,6 +20,8 @@ async function enterRoom() {
   await demoEnterRoom(trtc, {
     afterEnter: async () => {
       await trtc.startLocalAudio({ mute: 'microphone' });
+      document.getElementById('create-player-btn').disabled = false;
+      document.getElementById('toggle-mic-btn').disabled = false;
     },
   });
   startStatusUpdater();
@@ -33,6 +35,8 @@ async function exitRoom() {
     },
   });
   resetUIState();
+  document.getElementById('create-player-btn').disabled = true;
+  document.getElementById('toggle-mic-btn').disabled = true;
 }
 
 // ==================== Destroy All Players ====================
@@ -132,7 +136,7 @@ async function createURLPlayer() {
   let url = '';
   if (sourceSelect.value === 'local') {
     if (!fileInput.files || !fileInput.files[0]) {
-      alert(t('audioPlayerBgm.selectFileFirst'));
+      showToast(t('audioPlayerBgm.selectFileFirst'), 'error');
       return;
     }
     url = URL.createObjectURL(fileInput.files[0]);

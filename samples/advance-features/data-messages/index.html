@@ -9,13 +9,15 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <link href="../../libs/toastify.css" rel="stylesheet" type="text/css">
-    <title>Data Messages</title>
+    <title>Send & Receive Custom Messages</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script src="../../components/video-views.js" defer></script>
+    <script src="../../util/message-panel.js" defer></script>
+    <script src="../../components/message-log.js" defer></script>
     <script
       src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
       defer
@@ -25,17 +27,16 @@
       src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
       defer
     ></script>
-    <script src="../../libs/toastify-js.js" defer></script>
     <script src="../../libs/clipboard.min.js" defer></script>
     <script src="../../util/utils.js" defer></script>
     <script src="../../util/demo-base.js" defer></script>
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="dataMessages.title">Send & Receive Custom Messages</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="dataMessages.title">Data Messages</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="dataMessages.enterAndActivate">Enter the room and activate remote stream</span></h3>
@@ -47,7 +48,6 @@
               <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
             </button>
           </div>
-          <invite-section id="invite-section-el"></invite-section>
         </section>
         <section>
           <h3><span class="step-badge">3</span><span data-i18n="dataMessages.sendCustomMessage">Send custom message</span></h3>
@@ -68,7 +68,7 @@
             </button>
           </div>
         </section>
-        <section>
+        <section class="sei-section">
           <h3><span class="step-badge">4</span><span data-i18n="dataMessages.startVideoAndSei">Start video and send SEI message</span></h3>
           <div class="btn-list">
             <button
@@ -87,6 +87,15 @@
             >
               <span class="btn-text" data-i18n="common.stopLocalVideo">Stop Local Video</span>
             </button>
+          </div>
+          <div class="message-container">
+            <input
+              type="text"
+              id="sei-message"
+              class="message-input"
+              value="hello sei"
+              data-i18n-placeholder="dataMessages.seiInputPlaceholder"
+            />
             <button
               id="send-SEI-message-btn"
               class="btn"
@@ -97,8 +106,14 @@
             </button>
           </div>
         </section>
+        <section class="message-log-section">
+          <h3><span class="step-badge">5</span><span data-i18n="messageLog.title">Received messages</span></h3>
+          <message-log></message-log>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
       </div>
       <video-views></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>
