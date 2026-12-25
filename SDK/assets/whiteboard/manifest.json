@@ -1,7 +1,7 @@
 {
-  "sdk": "5.22.0",
+  "sdk": "5.22.1",
   "pdfjs": "5.7.284",
-  "pptSdk": "5.22.0",
+  "pptSdk": "5.22.1",
   "pptSdkDir": "ppt-sdk",
   "sha256": {
     "pdfjs-5.7.284/pdf.min.js": "93a1c3b8106822070313c9a001623d086be33bc1f7743081eef27353f7266959",

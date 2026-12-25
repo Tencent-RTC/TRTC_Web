@@ -50,6 +50,7 @@ export interface RemotePlayerOptions { userId: string, streamType?: TRTCStreamTy
 export interface EnablePreconnectParams { enable: true; userId: string; userSig: string; sdkAppId: number; roomId?: number; strRoomId?: string; }
 export interface ClosePreconnectParams { enable: false; userId?: never; userSig?: never; sdkAppId?: never; roomId?: never; strRoomId?: never; }
 export type PreconnectParams = EnablePreconnectParams | ClosePreconnectParams;
+
 export declare interface VoiceChangerStartOptions {
   sdkAppId: number;
   userId: string;
@@ -410,6 +411,7 @@ export declare interface TRTCOptions {
   enableVolumeControlInIOS?: boolean;
   enablePresetSignal?: boolean;
   enableNTP?: boolean;
+  enableLogEvent?: LOG_LEVEL;
 }
 export interface VideoProfile { width: number, height: number, frameRate: number, bitrate: number; }
 export interface AudioProfile { sampleRate: number, channelCount: number, bitrate: number; }
@@ -1045,6 +1047,14 @@ export declare const TRTCEvent: {
    */
   readonly ERROR: 'error';
   /**
+   * Batch log event. Logs are delivered every 2 seconds.
+   *
+   * Pass an `enableLogEvent` log level to TRTC.create to collect initialization and subsequent logs.
+   * @default 'log'
+   * @memberof module:EVENT
+   */
+  readonly LOG: 'log';
+  /**
      * @description Automatic playback failed, refer to {@tutorial 21-advanced-auto-play-policy}
      * @default 'autoplay-failed'
      * @memberof module:EVENT
@@ -1494,6 +1504,7 @@ export declare const TRTCEvent: {
    *    // event.newWidth: video width.
    *    // event.streamType: video stream type.
    *    // event.userId: The user ID of the local or a remote user. If it is empty, it indicates that video is the local video and the local user has not entered the room; if it is not empty, it indicates that video is remote video or local user enter room already.
+   *    // event.videoType: Video type. 'big' or 'small' for main stream, indicating whether the big or small stream is being received; 'sub' for sub stream.
    * })
    */
   readonly VIDEO_SIZE_CHANGED: 'video-size-changed';
@@ -1555,8 +1566,17 @@ export declare const TRTCEvent: {
    */
   readonly FULL_SCREEN_STATE_CHANGED: 'full-screen-state-changed'
 };
+export interface TRTCLogItem {
+  timestamp: number;
+  level: LOG_LEVEL;
+  log: string;
+}
+export interface TRTCLogEvent {
+  logs: TRTCLogItem[];
+}
 export declare interface TRTCEventTypes {
   [TRTCEvent.ERROR]: [RtcError];
+  [TRTCEvent.LOG]: [TRTCLogEvent];
   [TRTCEvent.AUTOPLAY_FAILED]: [{
     userId: string;
     mediaType: 'audio' | 'video' | 'screen';
@@ -1653,6 +1673,7 @@ export declare interface TRTCEventTypes {
     newHeight: number;
     streamType: TRTCStreamType;
     userId: string;
+    videoType: TRTCVideoType;
   }];
   [TRTCEvent.FIRST_VIDEO_FRAME]: [{
     userId: string;
@@ -2806,14 +2827,18 @@ export declare class TRTC {
    * **Note**
    * - This interface does not support use under the http protocol, please use the https protocol to deploy your website. {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia#Privacy_and_security Privacy and security}
    * - You can call the browser's native interface [getCapabilities](https://developer.mozilla.org/en-US/docs/Web/API/InputDeviceInfo/getCapabilities) to get information about the microphone's capabilities, e.g. the maximum number of channels supported, etc. This interface supports Chrome 67+, Edge 79+, Safari 17+, Opera 54+.
+   * - On Android, there are usually multiple microphones, and the label list is: ['default', 'Speakerphone', 'Headset earpiece'], if you do not specify the microphone in trtc.startLocalAudio, the browser default microphone may be the Headset earpiece and the sound will come out of the headset. If you need to play out through the speaker, you need to specify the microphone with the label 'Speakerphone'.
    * - By default, virtual microphone devices are included in the returned list. Set `filterVirtualDevice: true` to filter out devices whose label contains the "virtual" keyword.
+   * - Since v5.22.1, the returned list is sorted by default: `default` pseudo device first, then real devices in browser order, `communications`, virtual devices, and stereo mix devices. Set `preserveBrowserOrder: true` to keep the original order returned by the browser.
    * @param {boolean | object} [option=true] `Since v5.6.3`. When passing a boolean, it indicates whether to request permission. When passing an object, it supports the following properties:
    * @param {boolean} [option.requestPermission=true] Whether to request permission to use the microphone. If true, calling this method may temporarily open the microphone to ensure that the microphone list can be normally obtained, and the SDK will automatically stop the microphone capture later.
-   * @param {boolean} [option.filterVirtualDevice=false] `Since v5.18.0`. Whether to filter virtual microphone devices.  If all devices are filtered out, the original list will be returned.
+   * @param {boolean} [option.filterVirtualDevice=false] `Since v5.18.0`. Whether to filter virtual microphone devices. If all devices are filtered out, the original list will be returned.
+   * @param {boolean} [option.preserveBrowserOrder=false] `Since v5.22.1`. Whether to keep the original device order returned by the browser instead of the sorted order.
    * @example
    * const microphoneList = await TRTC.getMicrophoneList();
-   * if (microphoneList[0] && microphoneList[0].getCapabilities) {
-   *   const { channelCount } = microphoneList[0].getCapabilities();
+   * const realMicrophone = microphoneList.find(item => item.deviceId !== 'default');
+   * if (realMicrophone && realMicrophone.getCapabilities) {
+   *   const { channelCount } = realMicrophone.getCapabilities();
    *   console.log(channelCount.max);
    * }
    * @example
@@ -2821,7 +2846,7 @@ export declare class TRTC {
    * const realMicrophones = await TRTC.getMicrophoneList({ requestPermission: true, filterVirtualDevice: true });
    * @returns {Promise.<MediaDeviceInfo[]>} Promise returns an array of {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaDeviceInfo|MediaDeviceInfo}
    */
-  static getMicrophoneList(option?: boolean | { requestPermission?: boolean; filterVirtualDevice?: boolean }): Promise<MediaDeviceInfo[]>;
+  static getMicrophoneList(option?: boolean | { requestPermission?: boolean; filterVirtualDevice?: boolean; preserveBrowserOrder?: boolean }): Promise<MediaDeviceInfo[]>;
   /**
    * Returns the list of speaker devices. Only support PC browser, not support mobile browser.
    * <br>
