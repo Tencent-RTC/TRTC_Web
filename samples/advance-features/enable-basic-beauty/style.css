@@ -1,0 +1,4 @@
+/* 页面结构、滑块行（.slider-item）都来自 assets/common.css，这里只补本页特有的东西 */
+.slider-item label {
+  min-width: 4.5rem;
+}

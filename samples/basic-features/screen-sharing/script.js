@@ -8,12 +8,19 @@ checkIsInIframe();
 
 // --------functions----------
 async function enterRoom() {
-    await demoEnterRoom(trtc);
+    await demoEnterRoom(trtc, {
+        afterEnter: async () => {
+            document.getElementById('start-share-btn').disabled = false;
+        }
+    });
 }
 
 async function exitRoom() {
     await demoExitRoom(trtc, {
-        afterExit: async () => { await stopShare(); }
+        afterExit: async () => {
+            await stopShare();
+            document.getElementById('start-share-btn').disabled = true;
+        }
     });
 }
 
@@ -34,6 +41,7 @@ async function stopShare() {
 function handleEvents() {
     trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
         trtc.startRemoteVideo({ userId, streamType, view: 'remote-screen-view' });
+        setRemoteVideoUser(userId, 'remote-screen-view');
     });
     trtc.on(TRTC.EVENT.SCREEN_SHARE_STOPPED, () => {
         switchButtonStatus('start-share-btn', 'stop-share-btn', false);

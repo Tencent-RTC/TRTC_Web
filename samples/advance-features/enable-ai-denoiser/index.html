@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Enable AI Denoiser</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="aiDenoiser.title">Enable AI Denoiser</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+            <button id="start-mic-btn" class="btn" onclick="startMic()" disabled>
+              <span class="btn-text" data-i18n="common.openMicrophone">Open Microphone</span>
+            </button>
+            <button id="stop-mic-btn" class="btn" onclick="stopMic()" disabled>
+              <span class="btn-text" data-i18n="common.closeMicrophone">Close Microphone</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="aiDenoiser.enableDenoiser">Enable AI denoiser</span></h3>
+          <span class="note" data-i18n="aiDenoiser.note">The microphone must be on. The premium plan is required.</span>
+          <div class="option-container">
+            <div class="option-item">
+              <label for="denoiser-mode" data-i18n="aiDenoiser.mode">Mode:</label>
+              <select id="denoiser-mode" onchange="updateDenoiserMode()" disabled>
+                <option value="0" selected data-i18n="aiDenoiser.normalMode">Normal</option>
+                <option value="1" data-i18n="aiDenoiser.farFieldMode">Far-field reduction</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-list">
+            <button
+              id="start-denoiser-btn"
+              class="btn"
+              onclick="startDenoiser()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="aiDenoiser.startDenoiser">Start AI Denoiser</span>
+            </button>
+            <button
+              id="stop-denoiser-btn"
+              class="btn"
+              onclick="stopDenoiser()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="aiDenoiser.stopDenoiser">Stop AI Denoiser</span>
+            </button>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

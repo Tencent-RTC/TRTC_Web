@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Check Environment and Device</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/device-detector/device-detector.umd.js"
+      defer
+    ></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="deviceCheck.title">Check Environment and Device</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="deviceCheck.detectItems">Detection items</span></h3>
+          <div class="option-item">
+            <input type="checkbox" id="detect-network" />
+            <label for="detect-network" data-i18n="deviceCheck.detectNetwork">Detect network quality as well</label>
+          </div>
+          <span class="note" data-i18n="deviceCheck.networkNote">Network detection uses the RoomId above and consumes a small amount of audio/video duration.</span>
+          <div class="btn-list">
+            <button id="start-detect-btn" class="btn" onclick="startDeviceCheck()">
+              <span class="btn-text" data-i18n="deviceCheck.startDetect">Start Detection</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="deviceCheck.result">Detection result</span></h3>
+          <ul class="result-list">
+            <li class="result-item" id="result-camera">
+              <span class="result-name" data-i18n="deviceCheck.camera">Camera</span>
+              <span class="result-status"></span>
+              <span class="result-detail"></span>
+            </li>
+            <li class="result-item" id="result-microphone">
+              <span class="result-name" data-i18n="deviceCheck.microphone">Microphone</span>
+              <span class="result-status"></span>
+              <span class="result-detail"></span>
+            </li>
+            <li class="result-item" id="result-speaker">
+              <span class="result-name" data-i18n="deviceCheck.speaker">Speaker</span>
+              <span class="result-status"></span>
+              <span class="result-detail"></span>
+            </li>
+            <li class="result-item" id="result-network">
+              <span class="result-name" data-i18n="deviceCheck.network">Network</span>
+              <span class="result-status"></span>
+              <span class="result-detail"></span>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

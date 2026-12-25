@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Enable Virtual Background</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script src="../../components/video-views.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/video-effect/virtual-background/virtual-background.umd.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="virtualBackground.title">Enable Virtual Background</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="virtualBackground.enablePlugin">Enable virtual background</span></h3>
+          <span class="note" data-i18n="virtualBackground.note">Start the camera first. The flagship plan is required.</span>
+          <div class="option-container">
+            <div class="option-item">
+              <label for="background-type" data-i18n="virtualBackground.backgroundType">Background type:</label>
+              <select id="background-type" onchange="switchBackgroundType()" disabled>
+                <option value="blur" selected data-i18n="virtualBackground.blur">Blur</option>
+                <option value="image" data-i18n="virtualBackground.image">Image</option>
+              </select>
+            </div>
+            <div class="option-item">
+              <input type="checkbox" id="face-centering" onchange="updateBackgroundOptions()" disabled />
+              <label for="face-centering" style="white-space: nowrap" data-i18n="virtualBackground.faceCentering">Keep face centered</label>
+            </div>
+          </div>
+          <div class="slider-item" id="blur-level-row">
+            <label for="blur-level" data-i18n="virtualBackground.blurLevel">Blur level:</label>
+            <input
+              type="range"
+              id="blur-level"
+              min="1"
+              max="10"
+              step="1"
+              value="1"
+              oninput="syncSliderValue('blur-level')"
+              onchange="updateBackgroundOptions()"
+              disabled
+            />
+            <span class="slider-value" id="blur-level-value">1</span>
+          </div>
+          <div class="slider-item" id="image-url-row" style="display: none">
+            <label for="image-url" data-i18n="virtualBackground.imageUrl">Image URL:</label>
+            <input
+              type="text"
+              id="image-url"
+              class="url-input"
+              value="https://picsum.photos/seed/trtc/1280/720"
+              onchange="updateBackgroundOptions()"
+              disabled
+            />
+          </div>
+          <div class="btn-list">
+            <button
+              id="start-virtual-background-btn"
+              class="btn"
+              onclick="startVirtualBackground()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="virtualBackground.start">Start Virtual Background</span>
+            </button>
+            <button
+              id="stop-virtual-background-btn"
+              class="btn"
+              onclick="stopVirtualBackground()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="virtualBackground.stop">Stop Virtual Background</span>
+            </button>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <video-views></video-views>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

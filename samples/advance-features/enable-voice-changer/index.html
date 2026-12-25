@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Enable Voice Changer</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/voice-changer/voice-changer.umd.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="voiceChanger.title">Enable Voice Changer</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+            <button id="start-mic-btn" class="btn" onclick="startMic()" disabled>
+              <span class="btn-text" data-i18n="common.openMicrophone">Open Microphone</span>
+            </button>
+            <button id="stop-mic-btn" class="btn" onclick="stopMic()" disabled>
+              <span class="btn-text" data-i18n="common.closeMicrophone">Close Microphone</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="voiceChanger.enableVoiceChanger">Enable voice changer</span></h3>
+          <span class="note" data-i18n="voiceChanger.note">The microphone must be on. The flagship plan is required.</span>
+          <div class="option-container">
+            <div class="option-item">
+              <label for="voice-type" data-i18n="voiceChanger.voiceType">Voice type:</label>
+              <select id="voice-type" onchange="updateVoiceType()" disabled>
+                <option value="1" selected data-i18n="voiceChanger.type1">Naughty kid</option>
+                <option value="2" data-i18n="voiceChanger.type2">Loli</option>
+                <option value="3" data-i18n="voiceChanger.type3">Uncle</option>
+                <option value="4" data-i18n="voiceChanger.type4">Heavy metal</option>
+                <option value="5" data-i18n="voiceChanger.type5">Cold</option>
+                <option value="6" data-i18n="voiceChanger.type6">Foreign accent</option>
+                <option value="7" data-i18n="voiceChanger.type7">Trapped beast</option>
+                <option value="8" data-i18n="voiceChanger.type8">Otaku</option>
+                <option value="9" data-i18n="voiceChanger.type9">Strong current</option>
+                <option value="10" data-i18n="voiceChanger.type10">Heavy machinery</option>
+                <option value="11" data-i18n="voiceChanger.type11">Ethereal</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-list">
+            <button
+              id="start-voice-changer-btn"
+              class="btn"
+              onclick="startVoiceChanger()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="voiceChanger.startVoiceChanger">Start Voice Changer</span>
+            </button>
+            <button
+              id="stop-voice-changer-btn"
+              class="btn"
+              onclick="stopVoiceChanger()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="voiceChanger.stopVoiceChanger">Stop Voice Changer</span>
+            </button>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

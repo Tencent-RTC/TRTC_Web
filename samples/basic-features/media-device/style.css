@@ -2,25 +2,51 @@
   margin: 12px 0;
 }
 
+/* 每行一个设备：标签按最长的那条取宽、下拉框占满剩余、按钮跟在后面。
+   三行要共用同一个 grid，下拉框左沿才会对齐、标签又不会离下拉框太远（中文标签只有 3~4 个字，
+   每行各成一个 grid 时列宽按各自标签算，会把下拉框推远），所以 .device-item 只做分组 */
 .device-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  align-content: space-between;
-  margin-bottom: -12px;
-}
-
-.device-container .btn {
-  margin: 12px auto 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .device-item {
-  min-width: 9rem;
-  margin-bottom: 12px;
+  display: contents;
 }
 
-select {
+.device-item select {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+/* 三行的按钮文案长短不一（Update Microphone 比 Update Camera 宽 20px），
+   不定宽的话下拉框会被挤成不同长度、三行看着不齐 */
+.device-item > .btn {
+  min-width: 8.5rem;
+}
+
+#option {
   min-width: 8rem;
   font-size: 0.9rem;
   margin-left: 3px;
+}
+
+.option-desc {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #636363;
+}
+
+@media screen and (max-width: 600px) {
+  /* 窄屏一行放不下「标签 + 下拉框 + 按钮」，让标签独占一行 */
+  .device-container {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .device-item > label {
+    grid-column: 1 / -1;
+  }
 }

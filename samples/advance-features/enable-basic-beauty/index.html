@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Basic Beauty</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script src="../../components/video-views.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/video-effect/basic-beauty/basic-beauty.umd.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="basicBeauty.title">Basic Beauty</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3><span class="step-badge">3</span><span data-i18n="basicBeauty.adjustBeauty">Adjust beauty effect</span></h3>
+          <span class="note" data-i18n="basicBeauty.note">Start the camera first. No extra package is required.</span>
+          <div class="slider-item">
+            <label for="beauty" data-i18n="basicBeauty.beauty">Beauty:</label>
+            <input
+              type="range"
+              id="beauty"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+              oninput="syncSliderValue('beauty')"
+              onchange="updateBeautyParams()"
+              disabled
+            />
+            <span class="slider-value" id="beauty-value">0.5</span>
+          </div>
+          <div class="slider-item">
+            <label for="brightness" data-i18n="basicBeauty.brightness">Brightness:</label>
+            <input
+              type="range"
+              id="brightness"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+              oninput="syncSliderValue('brightness')"
+              onchange="updateBeautyParams()"
+              disabled
+            />
+            <span class="slider-value" id="brightness-value">0.5</span>
+          </div>
+          <div class="slider-item">
+            <label for="ruddy" data-i18n="basicBeauty.ruddy">Ruddy:</label>
+            <input
+              type="range"
+              id="ruddy"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.5"
+              oninput="syncSliderValue('ruddy')"
+              onchange="updateBeautyParams()"
+              disabled
+            />
+            <span class="slider-value" id="ruddy-value">0.5</span>
+          </div>
+          <div class="btn-list">
+            <button
+              id="start-beauty-btn"
+              class="btn"
+              onclick="startBeauty()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="basicBeauty.startBeauty">Start Beauty</span>
+            </button>
+            <button
+              id="stop-beauty-btn"
+              class="btn"
+              onclick="stopBeauty()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="basicBeauty.stopBeauty">Stop Beauty</span>
+            </button>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <video-views></video-views>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

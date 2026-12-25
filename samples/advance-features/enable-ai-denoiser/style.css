@@ -1,0 +1,16 @@
+/* 页面结构、选项行都来自 assets/common.css，本页没有额外样式 */
+.option-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 12px 0;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+}
+
+.option-item select {
+  margin-left: 6px;
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Custom Capture</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script src="../../components/video-views.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="customCapture.title">Custom Capture</h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <p class="note" data-i18n="customCapture.enterNote">
+            This demo pushes a local video file instead of the camera. No camera or microphone is used.
+          </p>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3>
+            <span class="step-badge">3</span
+            ><span data-i18n="customCapture.pickFile">Pick a local video file</span>
+          </h3>
+          <p class="note" data-i18n="customCapture.pickFileNote">
+            The file plays locally and is captured by the browser; it is never uploaded.
+          </p>
+          <p
+            class="warning"
+            id="support-warning"
+            style="display: none"
+            data-i18n="customCapture.unsupported"
+          >
+            This browser cannot capture a stream from a video element. Use Chrome or Edge.
+          </p>
+          <div class="option-container">
+            <div class="option-item">
+              <label for="video-file" data-i18n="customCapture.videoFile">Video file:</label>
+              <input
+                type="file"
+                id="video-file"
+                accept="video/*"
+                onchange="selectVideoFile(event)"
+                disabled
+              />
+            </div>
+          </div>
+          <p id="file-info" class="file-info"></p>
+          <div class="source-view" id="source-view" style="display: none">
+            <video id="source-video" playsinline loop></video>
+          </div>
+        </section>
+        <section>
+          <h3>
+            <span class="step-badge">4</span
+            ><span data-i18n="customCapture.publish">Publish the captured stream</span>
+          </h3>
+          <div class="btn-list">
+            <button
+              id="start-capture-btn"
+              class="btn"
+              onclick="startCustomCapture()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="customCapture.startPublish">Start Publish</span>
+            </button>
+            <button
+              id="stop-capture-btn"
+              class="btn"
+              onclick="stopCustomCapture()"
+              disabled
+            >
+              <span class="btn-text" data-i18n="customCapture.stopPublish">Stop Publish</span>
+            </button>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <video-views local-placeholder-key="customCapture.localPlaceholder"></video-views>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

@@ -6,6 +6,7 @@ let imageUrl;
 // listen for event
 trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
     trtc.startRemoteVideo({ userId, streamType, view: 'remote-video-view' });
+    setRemoteVideoUser(userId);
 });
 
 // --------functions----------

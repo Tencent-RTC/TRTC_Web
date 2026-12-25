@@ -9,9 +9,10 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Set Encoding Profile</title>
+    <title>Set Audio & Video Encoding Profile</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script src="../../components/video-views.js" defer></script>
@@ -30,10 +31,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="encodingProfile.title">Set Audio & Video Encoding Profile</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="encodingProfile.title">Set Encoding Profile</h1>
         <params-form></params-form>
         <section>
           <h3 class="step-title"><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -95,6 +96,7 @@
               id="start-audio-btn"
               class="btn"
               onclick="startLocalAudio()"
+              disabled
             >
               <span class="btn-text" data-i18n="common.startLocalAudio">Start Local Audio</span>
             </button>
@@ -112,6 +114,7 @@
               id="start-video-btn"
               class="btn"
               onclick="startLocalVideo()"
+              disabled
             >
               <span class="btn-text" data-i18n="common.startLocalVideo">Start Local Video</span>
             </button>
@@ -125,9 +128,10 @@
             </button>
           </div>
         </section>
-        <invite-section></invite-section>
+        <invite-section id="invite-section-el"></invite-section>
       </div>
-      <video-views></video-views>
+      <video-views stats></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>

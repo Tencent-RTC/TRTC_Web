@@ -1,6 +1,6 @@
 {
   "name": "@rtc-plugin/ai-conversation",
-  "version": "5.22.0",
+  "version": "5.22.1",
   "description": "TRTC Web SDK 5.x AI Conversation plugin",
   "main": "./ai-conversation.esm.js",
   "module": "./ai-conversation.esm.js",

@@ -9,11 +9,13 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Audio Volume</title>
+    <title>Detect & Adjust Audio Volume</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
+    <script src="../../components/video-views.js" defer></script>
     <script
       src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
       defer
@@ -28,10 +30,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="audioVolume.title">Detect & Adjust Audio Volume</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="audioVolume.title">Audio Volume</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -46,43 +48,22 @@
         </section>
         <section>
           <h3><span class="step-badge">3</span><span data-i18n="audioVolume.detectAudioVolume">Detect audio volume</span></h3>
-          <span class="note" data-i18n="audioVolume.speakingAfterMuting">Speaking after muting can still be detected</span>
-          <div>
-            <div class="volume-detect">
-              <label for="local-volume-detect" data-i18n="audioVolume.localVolume">Local volume:</label>
-              <input
-                id="local-volume-detect"
-                class="volume-display"
-                type="text"
-                readonly
-              />
-            </div>
-            <div class="volume-detect">
-              <label for="remote-volume-detect" data-i18n="audioVolume.remoteVolume">Remote volume:</label>
-              <input
-                id="remote-volume-detect"
-                class="volume-display"
-                type="text"
-                readonly
-              />
-            </div>
-          </div>
           <div class="option-container">
             <div class="option-item">
-              <input type="checkbox" id="enable-background" />
-              <label for="enable-background" style="white-space: nowrap"
-                data-i18n="audioVolume.enableInBackground">Enable in background</label
-              >
+              <input type="checkbox" id="detect-after-mute" checked onchange="handleDetectAfterMuteChange()" />
+              <label for="detect-after-mute" data-i18n="audioVolume.detectAfterMute">Detect speaking after mute</label>
             </div>
             <div class="option-item">
               <label for="detect-interval" data-i18n="audioVolume.detectInterval">Detect interval:</label>
               <select id="detect-interval">
+                <option value="200" selected>200ms (default)</option>
                 <option value="500">500ms</option>
                 <option value="1000">1000ms</option>
-                <option value="2000" selected>2000ms (default)</option>
+                <option value="2000">2000ms</option>
               </select>
             </div>
           </div>
+          <p class="volume-hint" data-i18n="audioVolume.volumeOnPreview">Volume is shown by the ring around the microphone icon in the video preview.</p>
           <div class="btn-list">
             <button
               id="start-detect-btn"
@@ -103,7 +84,7 @@
           </div>
         </section>
         <section>
-          <h3><span class="step-badge">3</span><span data-i18n="audioVolume.adjustAudioVolume">Adjust audio volume</span></h3>
+          <h3><span class="step-badge">4</span><span data-i18n="audioVolume.adjustAudioVolume">Adjust audio volume</span></h3>
           <div class="volume-adjust">
             <div class="volume-adjust-display">
               <label for="local-volume-display" data-i18n="audioVolume.localVolume">Local volume:</label>
@@ -124,24 +105,6 @@
               max="200"
               disabled
             />
-            <div class="btn-list">
-              <button
-                id="mute-btn"
-                class="btn"
-                onclick="muteLocalAudio()"
-                disabled
-              >
-                <span class="btn-text" data-i18n="audioVolume.muteLocalAudio">Mute Local Audio</span>
-              </button>
-              <button
-                id="unmute-btn"
-                class="btn"
-                onclick="muteLocalAudio()"
-                disabled
-              >
-                <span class="btn-text" data-i18n="audioVolume.unmuteLocalAudio">Unmute Local Audio</span>
-              </button>
-            </div>
           </div>
           <div class="volume-adjust">
             <div class="volume-adjust-display">
@@ -165,8 +128,10 @@
             />
           </div>
         </section>
-        <invite-section></invite-section>
+        <invite-section id="invite-section-el"></invite-section>
       </div>
+      <video-views></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>

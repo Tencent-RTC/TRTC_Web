@@ -374,7 +374,7 @@
 }
 
 /* ---- iframe mode ---- */
-body.in-iframe header-nav {
+body.in-iframe side-nav {
   display: none;
 }
 

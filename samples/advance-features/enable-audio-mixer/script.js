@@ -11,7 +11,10 @@ let isPause = false;
 // --------functions----------
 async function enterRoom() {
     await demoEnterRoom(trtc, {
-        afterEnter: async () => { await trtc.startLocalAudio(); }
+        afterEnter: async () => {
+            await trtc.startLocalAudio();
+            document.getElementById('start-mixer-btn').disabled = false;
+        }
     });
 }
 
@@ -20,6 +23,8 @@ async function exitRoom() {
         afterExit: async () => {
             await trtc.stopLocalAudio();
             await stopAudioMixer();
+            // stopAudioMixer 会把 Start 按钮复位成 enabled，这里要再压回去
+            document.getElementById('start-mixer-btn').disabled = true;
         }
     });
 }

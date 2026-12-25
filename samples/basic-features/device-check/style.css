@@ -1,0 +1,61 @@
+.option-item {
+  display: flex;
+  align-items: center;
+  margin: 12px 0;
+}
+
+.option-item label {
+  margin-left: 6px;
+}
+
+.result-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 一行一项检测结果：名称定宽，状态徽标跟在后面，设备名/网络质量排最后 */
+.result-item {
+  display: grid;
+  grid-template-columns: 6rem auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ececf0;
+  font-size: 0.85rem;
+  color: #4f586b;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  background-color: #ececf0;
+}
+
+/* 没检测出结果前不显示空徽标：带内边距的空元素会渲染成一个小灰点 */
+.result-status:empty {
+  display: none;
+}
+
+.result-item.success .result-status {
+  background-color: #e6f6ee;
+  color: #2ba471;
+}
+
+.result-item.failed .result-status {
+  background-color: #fdeeee;
+  color: #d54941;
+}
+
+.result-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

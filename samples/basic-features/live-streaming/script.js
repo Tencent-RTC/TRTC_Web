@@ -28,12 +28,14 @@ function updateInviteSection() {
 // listen for events
 trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
     trtc.startRemoteVideo({ userId, streamType, view: 'remote-video-view' });
+    setRemoteVideoUser(userId);
 });
 
 // --------functions----------
 async function enterRoom() {
     try {
-        const { sdkAppId, sdkSecretKey, userId, roomId, userSig } = initParams();
+        const { sdkAppId, sdkSecretKey, userId, userSig, ...roomParams } = await initParams();
+        bindKickedOutNotice(trtc);
         let role;
         if (isInvited) {
             role = TRTC.TYPE.ROLE_AUDIENCE;
@@ -42,10 +44,10 @@ async function enterRoom() {
             role = TRTC.TYPE.ROLE_ANCHOR;
             await trtc.startLocalAudio();
             await trtc.startLocalVideo({ view: 'local-video-view' });
-            refreshLink({ sdkAppId, sdkSecretKey, roomId });
+            await refreshLink({ sdkAppId, sdkSecretKey, ...roomParams });
         }
         const scene = TRTC.TYPE.SCENE_LIVE;
-        await trtc.enterRoom({ scene, role, roomId, sdkAppId, userId, userSig });
+        await trtc.enterRoom({ scene, role, ...roomParams, ...getExtraRoomOptions(), sdkAppId, userId, userSig });
         switchButtonStatus('enter-btn', 'exit-btn', true);
         reportSuccessEvent('enterRoom', sdkAppId);
     } catch (error) {

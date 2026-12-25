@@ -28,7 +28,6 @@ function sendCustomMessage() {
     const data = new TextEncoder().encode(message).buffer;
     trtc.sendCustomMessage({ cmdId: 1, data });
     document.getElementById('custom-message').value = '';
-    toastify(t('dataMessages.customMessageSent'));
 }
 
 async function startLocalVideo() {
@@ -44,24 +43,39 @@ async function stopLocalVideo() {
 }
 
 function sendSEIMessage() {
-    const unit8Array = new Uint8Array([1, 2, 3]);
-    trtc.sendSEIMessage(unit8Array.buffer);
-    toastify(t('dataMessages.seiMessageSent'));
+    const message = document.getElementById('sei-message').value;
+    if (!message) return;
+    trtc.sendSEIMessage(new TextEncoder().encode(message).buffer);
+}
+
+function formatPayload(data) {
+    return `[${new Uint8Array(data).join(',')}]`;
 }
 
 function handleEvent() {
     // listen for remote video event
     trtc.on(TRTC.EVENT.REMOTE_VIDEO_AVAILABLE, ({ userId, streamType }) => {
         trtc.startRemoteVideo({ userId, streamType, view: 'remote-video-view' });
+        setRemoteVideoUser(userId);
     });
     // receive custom message
     trtc.on(TRTC.EVENT.CUSTOM_MESSAGE, event => {
-        toastify(t('dataMessages.receivedCustomMsg', { userId: event.userId, message: new TextDecoder().decode(event.data) }));
+        MessagePanel.add({
+            kind: 'custom',
+            userId: event.userId,
+            content: new TextDecoder('utf-8').decode(event.data),
+            raw: formatPayload(event.data),
+        });
     });
     // receive SEI message
     trtc.on(TRTC.EVENT.SEI_MESSAGE, event => {
-        toastify(t('dataMessages.receivedSeiMsg', { userId: event.userId, data: event.data, streamType: event.streamType }));
-        console.log(event.data)
+        MessagePanel.add({
+            kind: 'sei',
+            userId: event.userId,
+            content: new TextDecoder('utf-8').decode(event.data),
+            raw: formatPayload(event.data),
+            meta: event.streamType ?? '',
+        });
     });
 }
 

@@ -9,9 +9,10 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Media Device</title>
+    <title>Turn On/Off Camera/Mic</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script src="../../components/video-views.js" defer></script>
@@ -30,10 +31,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="mediaDevice.title">Turn On/Off Camera/Mic</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="mediaDevice.title">Media Device</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -48,7 +49,7 @@
         </section>
         <section>
           <h3>
-            <span class="step-badge">3</span><span data-i18n="mediaDevice.differentOptions">Different options to turn on/off the microphone and camera</span>
+            <span class="step-badge">3</span><span data-i18n="mediaDevice.differentOptions">Turn On/Off Camera/Mic</span>
           </h3>
           <div>
             <label data-i18n="mediaDevice.options">Options:</label>
@@ -61,43 +62,36 @@
                 Use stopLocalVideo() & stopLocalAudio()
               </option>
             </select>
+            <p class="option-desc" id="option-desc"></p>
           </div>
           <div class="btn-list first-btn-list">
             <button
               id="start-audio-btn"
               class="btn"
               onclick="startLocalAudio()"
+              disabled
             >
-              <span class="btn-text" data-i18n="common.startLocalAudio">Start Local Audio</span>
+              <span class="btn-text" data-i18n="mediaDevice.openMicrophone">Open Microphone</span>
             </button>
             <button
               id="stop-audio-btn"
               class="btn"
               onclick="stopLocalAudio()"
               disabled
+              style="display: none"
             >
-              <span class="btn-text" data-i18n="common.stopLocalAudio">Stop Local Audio</span>
+              <span class="btn-text" data-i18n="mediaDevice.closeMicrophone">Close Microphone</span>
             </button>
-            <button id="mute-mic-btn" class="btn mute-btn" disabled>
+            <button id="mute-mic-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.muteMicrophone">Mute Microphone</span>
             </button>
-            <button
-              id="publish-mic-btn"
-              class="btn publish-btn"
-              disabled
-              style="display: none"
-            >
-              <span class="btn-text" data-i18n="mediaDevice.publishMicrophone">Publish Microphone</span>
-            </button>
-            <button id="unmute-mic-btn" class="btn mute-btn" disabled>
+            <button id="unmute-mic-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.unmuteMicrophone">Unmute Microphone</span>
             </button>
-            <button
-              id="unpublish-mic-btn"
-              class="btn publish-btn"
-              disabled
-              style="display: none"
-            >
+            <button id="publish-mic-btn" class="btn" disabled style="display: none">
+              <span class="btn-text" data-i18n="mediaDevice.publishMicrophone">Publish Microphone</span>
+            </button>
+            <button id="unpublish-mic-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.unpublishMicrophone">Unpublish Microphone</span>
             </button>
           </div>
@@ -106,43 +100,35 @@
               id="start-video-btn"
               class="btn"
               onclick="startLocalVideo()"
+              disabled
             >
-              <span class="btn-text" data-i18n="common.startLocalVideo">Start Local Video</span>
+              <span class="btn-text" data-i18n="mediaDevice.openCamera">Open Camera</span>
             </button>
             <button
               id="stop-video-btn"
               class="btn"
               onclick="stopLocalVideo()"
               disabled
+              style="display: none"
             >
-              <span class="btn-text" data-i18n="common.stopLocalVideo">Stop Local Video</span>
+              <span class="btn-text" data-i18n="mediaDevice.closeCamera">Close Camera</span>
             </button>
-            <button id="mute-camera-btn" class="btn mute-btn" disabled>
+            <button id="mute-camera-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.muteCamera">Mute Camera</span>
             </button>
-            <button
-              id="publish-camera-btn"
-              class="btn publish-btn"
-              disabled
-              style="display: none"
-            >
-              <span class="btn-text" data-i18n="mediaDevice.publishCamera">Publish Camera</span>
-            </button>
-            <button id="unmute-camera-btn" class="btn mute-btn" disabled>
+            <button id="unmute-camera-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.unmuteCamera">Unmute Camera</span>
             </button>
-            <button
-              id="unpublish-camera-btn"
-              class="btn publish-btn"
-              disabled
-              style="display: none"
-            >
+            <button id="publish-camera-btn" class="btn" disabled style="display: none">
+              <span class="btn-text" data-i18n="mediaDevice.publishCamera">Publish Camera</span>
+            </button>
+            <button id="unpublish-camera-btn" class="btn" disabled style="display: none">
               <span class="btn-text" data-i18n="mediaDevice.unpublishCamera">Unpublish Camera</span>
             </button>
           </div>
         </section>
         <section>
-          <h3><span class="step-badge">3</span><span data-i18n="mediaDevice.switchDevices">Switch the microphone, camera and speaker</span></h3>
+          <h3><span class="step-badge">4</span><span data-i18n="mediaDevice.switchDevices">Switch the microphone, camera and speaker</span></h3>
           <div class="device-container">
             <div class="device-item">
               <label for="microphone-select" data-i18n="mediaDevice.microphones">Microphones:</label>
@@ -150,10 +136,9 @@
               <button
                 id="update-mic-btn"
                 class="btn"
-                style="display: block"
                 disabled
               >
-                <span class="btn-text" data-i18n="mediaDevice.updateMicrophone">Update Microphone</span>
+                <span class="btn-text" data-i18n="mediaDevice.updateMicrophone">Switch Microphone</span>
               </button>
             </div>
             <div class="device-item">
@@ -162,10 +147,9 @@
               <button
                 id="update-camera-btn"
                 class="btn"
-                style="display: block"
                 disabled
               >
-                <span class="btn-text" data-i18n="mediaDevice.updateCamera">Update Camera</span>
+                <span class="btn-text" data-i18n="mediaDevice.updateCamera">Switch Camera</span>
               </button>
             </div>
             <div class="device-item">
@@ -174,7 +158,6 @@
               <button
                 id="update-speaker-btn"
                 class="btn"
-                style="display: block"
                 disabled
               >
                 <span class="btn-text" data-i18n="mediaDevice.updateSpeaker">Update Speaker</span>
@@ -182,9 +165,10 @@
             </div>
           </div>
         </section>
-        <invite-section></invite-section>
+        <invite-section id="invite-section-el"></invite-section>
       </div>
       <video-views></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>

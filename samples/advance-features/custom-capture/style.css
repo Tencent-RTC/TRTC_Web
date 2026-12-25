@@ -1,0 +1,72 @@
+.option-container {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  margin: 0 24px 3px 0;
+  max-width: 100%;
+}
+
+.option-item label {
+  white-space: nowrap;
+}
+
+/* 文件选择：原生 input 各浏览器长相差异很大，这里统一成和 select 一致的观感 */
+#video-file {
+  margin-left: 6px;
+  max-width: 100%;
+  font-size: 0.8rem;
+  color: #4f586b;
+}
+
+#video-file::file-selector-button {
+  margin-right: 10px;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: #4f586b;
+  background-color: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#video-file::file-selector-button:hover {
+  color: #0d6efd;
+  background-color: #e9ecef;
+}
+
+#video-file:disabled::file-selector-button {
+  color: #b6bbc6;
+  cursor: not-allowed;
+}
+
+/* 文件信息：分辨率/时长/音轨，选完文件才有内容 */
+.file-info {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: #5d6b82;
+}
+
+/* 源视频：自定义采集的来源就是这里正在播放的画面，
+   装进 16:9 的框里并保持原始比例（竖屏视频也不会被拉变形） */
+.source-view {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  background-color: #000000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.source-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

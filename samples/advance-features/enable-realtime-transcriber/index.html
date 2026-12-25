@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Enable Realtime Transcriber</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/realtime-transcriber/realtime-transcriber.umd.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="realtimeTranscriber.title">
+        Enable Realtime Transcriber
+      </h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <h3>
+            <span class="step-badge">3</span
+            ><span data-i18n="realtimeTranscriber.startTranscribing">Start transcription</span>
+          </h3>
+          <span class="note" data-i18n="realtimeTranscriber.note"
+            >SDK 5.15.0 or later is required. The microphone is turned on after entering the room —
+            speak to see the transcript.</span
+          >
+          <div class="option-container">
+            <div class="option-item">
+              <label for="source-language" data-i18n="realtimeTranscriber.sourceLanguage"
+                >Source language:</label
+              >
+              <select id="source-language" disabled></select>
+            </div>
+          </div>
+          <div class="option-block">
+            <label data-i18n="realtimeTranscriber.translationLanguages">Translate to:</label>
+            <div class="checkbox-group" id="translation-languages"></div>
+          </div>
+          <div class="input-line">
+            <label for="transcribe-users" data-i18n="realtimeTranscriber.userIds"
+              >Users to transcribe:</label
+            >
+            <input
+              type="text"
+              id="transcribe-users"
+              class="short-input"
+              data-i18n-placeholder="realtimeTranscriber.userIdsPlaceholder"
+              placeholder="all"
+              disabled
+            />
+          </div>
+          <div class="btn-list">
+            <button id="start-transcriber-btn" class="btn" onclick="startTranscriber()" disabled>
+              <span class="btn-text" data-i18n="realtimeTranscriber.start"
+                >Start Transcription</span
+              >
+            </button>
+            <button id="stop-transcriber-btn" class="btn" onclick="stopTranscriber()" disabled>
+              <span class="btn-text" data-i18n="realtimeTranscriber.stop">Stop Transcription</span>
+            </button>
+          </div>
+          <div class="status-line">
+            <span class="status-dot" id="transcriber-status-dot"></span>
+            <span id="transcriber-status-text" data-i18n="realtimeTranscriber.idle"
+              >Transcription is not started</span
+            >
+          </div>
+        </section>
+        <section>
+          <h3>
+            <span class="step-badge">4</span
+            ><span data-i18n="realtimeTranscriber.transcript">Transcript</span>
+          </h3>
+          <div class="transcript-panel">
+            <div class="transcript-empty" id="transcript-empty" data-i18n="realtimeTranscriber.empty">
+              No transcript yet. Start the transcription and speak.
+            </div>
+            <div class="transcript-list" id="transcript-list"></div>
+          </div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="../../assets/common.css" rel="stylesheet" type="text/css" />
+    <link href="./style.css" rel="stylesheet" type="text/css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Enable Cloud Mixing and CDN Streaming</title>
+    <script src="../../util/i18n.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
+    <script src="../../components/params-form.js" defer></script>
+    <script src="../../components/invite-section.js" defer></script>
+    <script
+      src="https://cdn-go.cn/aegis/aegis-sdk/latest/aegis.min.js"
+      defer
+    ></script>
+    <script src="../../libs/lib-generate-test-usersig.min.js" defer></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/trtc.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/cdn-streaming/cdn-streaming.umd.js"
+      defer
+    ></script>
+    <script
+      src="https://web.sdk.qcloud.com/trtc/webrtc/v5/dist/plugins/lebplayer/lebplayer.umd.js"
+      defer
+    ></script>
+    <script src="../../libs/clipboard.min.js" defer></script>
+    <script src="../../util/utils.js" defer></script>
+    <script src="../../util/demo-base.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <side-nav></side-nav>
+    <main>
+      <h1 style="color: #1c66e5" data-i18n="cdnStreaming.title">
+        Enable Cloud Mixing and CDN Streaming
+      </h1>
+      <div class="feature-container">
+        <params-form></params-form>
+        <section>
+          <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
+          <div class="btn-list">
+            <button id="enter-btn" class="btn" onclick="enterRoom()">
+              <span class="btn-text" data-i18n="common.enterRoom">Enter Room</span>
+            </button>
+            <button id="exit-btn" class="btn" onclick="exitRoom()" disabled>
+              <span class="btn-text" data-i18n="common.exitRoom">Exit Room</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <div class="section-header">
+            <h3>
+              <span class="step-badge">3</span
+              ><span data-i18n="cdnStreaming.publishToCdn">Publish streams to CDN</span>
+            </h3>
+            <span class="field-help" tabindex="0" aria-describedby="tip-cdn-relay"
+              >?<span class="field-tip" id="tip-cdn-relay" role="tooltip"
+                ><span class="field-tip-body"
+                  ><span data-i18n="cdnStreaming.relayTipConfig"
+                    >CDN relay must be enabled for the app in the&#160;</span
+                  ><a
+                    target="_top"
+                    href="https://console.trtc.io/app"
+                    data-i18n-href="cdnStreaming.relayTipConsoleHref"
+                    data-i18n="cdnStreaming.relayTipConsole"
+                    >TRTC console</a
+                  ><span data-i18n="cdnStreaming.relayTipRest"
+                    >. If the app uses Global auto relay, streams are relayed by the console and
+                    cannot be stopped from here. The sub-stream mode requires screen sharing to be
+                    started first.</span
+                  ></span
+                ></span
+              ></span
+            >
+          </div>
+          <div class="option-container">
+            <div class="option-item">
+              <label for="publish-mode" data-i18n="cdnStreaming.publishMode">Publish mode:</label>
+              <select id="publish-mode" onchange="switchPublishMode()" disabled>
+                <option value="PublishMainStreamToCDN" selected data-i18n="cdnStreaming.modeMain">
+                  Main stream (camera) to CDN
+                </option>
+                <option value="PublishSubStreamToCDN" data-i18n="cdnStreaming.modeSub">
+                  Sub stream (screen) to CDN
+                </option>
+                <option value="PublishMixStreamToCDN" data-i18n="cdnStreaming.modeMixCdn">
+                  Mixed stream to CDN
+                </option>
+                <option value="PublishMixStreamToRoom" data-i18n="cdnStreaming.modeMixRoom">
+                  Mixed stream back to room
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="input-line">
+            <label for="stream-id" data-i18n="cdnStreaming.streamId">StreamId:</label>
+            <input
+              type="text"
+              id="stream-id"
+              class="url-input"
+              data-i18n-placeholder="cdnStreaming.streamIdPlaceholder"
+              placeholder="Auto generated"
+              disabled
+            />
+          </div>
+          <div class="option-container" id="robot-row" style="display: none">
+            <div class="option-item">
+              <label for="robot-room-id" data-i18n="cdnStreaming.robotRoomId">Robot roomId:</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="robot-room-id"
+                class="short-input"
+                onchange="refreshPlayUrl()"
+                disabled
+              />
+            </div>
+            <div class="option-item">
+              <label for="robot-user-id" data-i18n="cdnStreaming.robotUserId">Robot userId:</label>
+              <input type="text" id="robot-user-id" class="short-input" disabled />
+            </div>
+          </div>
+          <div class="btn-list">
+            <button id="start-screen-btn" class="btn" onclick="startScreenShare()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.startScreenShare"
+                >Start Screen Share</span
+              >
+            </button>
+            <button id="stop-screen-btn" class="btn" onclick="stopScreenShare()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.stopScreenShare"
+                >Stop Screen Share</span
+              >
+            </button>
+          </div>
+          <div class="btn-list">
+            <button id="start-cdn-btn" class="btn" onclick="startCdnStreaming()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.start">Start CDN Streaming</span>
+            </button>
+            <button id="stop-cdn-btn" class="btn" onclick="stopCdnStreaming()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.stop">Stop CDN Streaming</span>
+            </button>
+          </div>
+          <div class="status-line" id="publish-status-line">
+            <span class="status-dot" id="cdn-status-dot"></span>
+            <span id="cdn-status-text" data-i18n="cdnStreaming.notPublishing"
+              >Not publishing to CDN</span
+            >
+          </div>
+        </section>
+        <section>
+          <h3>
+            <span class="step-badge">4</span
+            ><span data-i18n="cdnStreaming.playback">Play the CDN output</span>
+          </h3>
+          <div class="option-container">
+            <div class="option-item">
+              <span class="label-with-help">
+                <label for="play-domain" data-i18n="cdnStreaming.playDomain">Play domain:</label>
+                <span class="field-help" tabindex="0" aria-describedby="tip-play-domain"
+                  >?<span class="field-tip" id="tip-play-domain" role="tooltip"
+                    ><span class="field-tip-body"
+                      ><span data-i18n="cdnStreaming.playDomainHint"
+                        >How to get a playback domain:&#160;</span
+                      ><a
+                        target="_top"
+                        href="https://intl.cloud.tencent.com/document/product/267/35970?lang=en"
+                        data-i18n-href="cdnStreaming.playDomainDocHref"
+                        data-i18n="cdnStreaming.playDomainDoc"
+                        >Adding Your Own Domain</a
+                      ></span
+                    ></span
+                  ></span
+                >
+              </span>
+              <input
+                type="text"
+                id="play-domain"
+                class="domain-input"
+                placeholder="play.example.com"
+                oninput="refreshPlayUrl()"
+              />
+            </div>
+            <div class="option-item">
+              <label for="play-protocol" data-i18n="cdnStreaming.playProtocol">Protocol:</label>
+              <select id="play-protocol" onchange="refreshPlayUrl()">
+                <option value="hls" selected data-i18n="cdnStreaming.protocolHls">HLS (m3u8)</option>
+                <option value="flv" data-i18n="cdnStreaming.protocolFlv">FLV (flv)</option>
+                <option value="webrtc" data-i18n="cdnStreaming.protocolWebrtc">
+                  LEB (webrtc://)
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="input-line">
+            <label for="play-url" data-i18n="cdnStreaming.playUrl">Play URL:</label>
+            <input
+              type="text"
+              id="play-url"
+              class="url-input"
+              data-i18n-placeholder="cdnStreaming.playUrlPlaceholder"
+              placeholder="Auto generated, or paste a full URL"
+            />
+          </div>
+          <div class="btn-list">
+            <button id="play-cdn-btn" class="btn" onclick="playCdnStream()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.play">Play</span>
+            </button>
+            <button id="stop-play-btn" class="btn" onclick="stopCdnPlay()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.stopPlay">Stop Playing</span>
+            </button>
+            <button id="mute-player-btn" class="btn" onclick="togglePlayerMute()" disabled>
+              <span class="btn-text" data-i18n="cdnStreaming.unmute">Unmute</span>
+            </button>
+          </div>
+          <div class="status-line" id="play-status-line">
+            <span class="status-dot"></span>
+            <span id="play-status-text" data-i18n="cdnStreaming.playerIdle">Not playing</span>
+          </div>
+          <div class="player-view" id="cdn-player-view"></div>
+        </section>
+        <invite-section id="invite-section-el"></invite-section>
+      </div>
+      <div class="video-container">
+        <div class="video-sub-container">
+          <div class="video-head">
+            <h2 data-i18n="video.localVideo">Local Video</h2>
+          </div>
+          <div id="local-video-view" class="video-view">
+            <div class="video-placeholder" data-i18n="video.cameraOff">Camera is off</div>
+          </div>
+        </div>
+        <div class="video-sub-container" id="local-screen-card" style="display: none">
+          <div class="video-head">
+            <h2 data-i18n="video.localScreen">Local Screen</h2>
+          </div>
+          <div id="local-screen-view" class="video-view">
+            <div class="video-placeholder" data-i18n="video.screenNotShared">
+              Screen is not shared
+            </div>
+          </div>
+        </div>
+        <div class="video-sub-container">
+          <div class="video-head">
+            <h2 data-i18n="video.remoteVideo">Remote Video</h2>
+            <span class="video-user-id"></span>
+          </div>
+          <div id="remote-video-view" class="video-view">
+            <div class="video-placeholder" data-i18n="video.noRemoteCamera">No remote video</div>
+          </div>
+        </div>
+      </div>
+      <doc-link></doc-link>
+    </main>
+  </body>
+</html>

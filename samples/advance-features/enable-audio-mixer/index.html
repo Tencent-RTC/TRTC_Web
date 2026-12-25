@@ -11,7 +11,8 @@
     />
     <title>Enable Audio Mixer</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script
@@ -29,10 +30,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="audioMixer.title">Enable Audio Mixer</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="audioMixer.title">Enable Audio Mixer</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -104,6 +105,7 @@
               id="start-mixer-btn"
               class="btn"
               onclick="startAudioMixer()"
+              disabled
             >
               <span class="btn-text" data-i18n="audioMixer.startMixer">Start Audio Mixer</span>
             </button>
@@ -119,6 +121,7 @@
         </section>
         <invite-section id="invite-section-el"></invite-section>
       </div>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>

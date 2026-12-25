@@ -9,9 +9,10 @@
       href="https://fonts.googleapis.com/css2?family=Oxygen:wght@300;400;700&display=swap"
       rel="stylesheet"
     />
-    <title>Enable Watermark</title>
+    <title>Enable Video Watermark</title>
     <script src="../../util/i18n.js" defer></script>
-    <script src="../../components/header.js" defer></script>
+    <script src="../../components/doc-link.js" defer></script>
+    <script src="../../components/side-nav.js" defer></script>
     <script src="../../components/params-form.js" defer></script>
     <script src="../../components/invite-section.js" defer></script>
     <script src="../../components/video-views.js" defer></script>
@@ -34,10 +35,10 @@
     <script src="./script.js" defer></script>
   </head>
   <body>
-    <header-nav></header-nav>
+    <side-nav></side-nav>
     <main>
+      <h1 style="color: #1c66e5" data-i18n="watermark.title">Enable Video Watermark</h1>
       <div class="feature-container">
-        <h1 style="color: #1c66e5" data-i18n="watermark.title">Enable Watermark</h1>
         <params-form></params-form>
         <section>
           <h3><span class="step-badge">2</span><span data-i18n="common.enterTheRoom">Enter the room</span></h3>
@@ -66,7 +67,7 @@
                 type="text"
                 id="image-url"
                 class="url-input"
-                value="https://web.sdk.qcloud.com/trtc/webrtc/test/qer-test/watermark/tv2.png"
+                value="../../assets/trtc-watermark-test.png"
               />
             </div>
           </div>
@@ -92,6 +93,7 @@
         <invite-section id="invite-section-el"></invite-section>
       </div>
       <video-views></video-views>
+      <doc-link></doc-link>
     </main>
   </body>
 </html>
